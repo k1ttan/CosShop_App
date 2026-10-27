@@ -33,22 +33,22 @@ type ActiveTab = 'info' | 'password'
 const KYC_BADGE: Record<string, { label: string; color: string; icon: string }> = {
   unsubmitted: {
     label: 'Chưa xác minh',
-    color: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
+    color: 'clay-surface text-ink-secondary',
     icon: '⬜',
   },
   pending: {
     label: 'Đang chờ duyệt',
-    color: 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400',
+    color: 'clay-cushion-warm text-ink',
     icon: '⏳',
   },
   verified: {
     label: 'Đã xác minh ✓',
-    color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400',
+    color: 'clay-cushion-mint text-ink',
     icon: '✅',
   },
   rejected: {
     label: 'Bị từ chối',
-    color: 'bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400',
+    color: 'clay-cushion-pink text-ink',
     icon: '❌',
   },
 }
@@ -236,17 +236,16 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
+      <div className="min-h-screen flex items-center justify-center bg-ground">
         <div className="text-center space-y-3">
-          <div className="w-12 h-12 rounded-full border-4 border-pink-300 border-t-pink-600 animate-spin mx-auto" />
-          <p className="text-sm font-bold text-zinc-500">Đang tải hồ sơ...</p>
+          <div className="w-12 h-12 rounded-full border-4 border-accent/30 border-t-accent animate-spin mx-auto" />
+          <p className="text-sm font-bold text-ink-secondary">Đang tải hồ sơ...</p>
         </div>
       </div>
     )
   }
 
   const handleGoBack = () => {
-    // Nếu có lịch sử trình duyệt trước đó, quay về; nếu mở tab mới hoặc không có lịch sử thì về trang chủ
     if (typeof window !== 'undefined' && window.history.length > 1 && document.referrer) {
       router.back()
     } else {
@@ -255,13 +254,13 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen pb-28 sm:pb-12 pt-4 sm:pt-6 px-4 max-w-2xl mx-auto space-y-4">
+    <main className="min-h-screen pb-28 sm:pb-12 pt-4 sm:pt-6 px-4 max-w-2xl mx-auto space-y-5 text-ink">
       {/* ── Nút quay về (Back Button) ── */}
       <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={handleGoBack}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1f1a24] border-2 border-rose-200/80 dark:border-pink-900/60 text-xs font-black text-zinc-700 dark:text-zinc-200 hover:text-pink-600 dark:hover:text-pink-400 hover:border-pink-300 transition-all shadow-xs group cursor-pointer"
+          className="clay-pill-secondary inline-flex items-center gap-2 px-4 py-2 rounded-control text-xs font-black text-ink group cursor-pointer"
           title="Quay lại trang trước"
         >
           <span className="text-sm transition-transform group-hover:-translate-x-0.5">←</span>
@@ -270,7 +269,7 @@ export default function ProfilePage() {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black text-pink-600 dark:text-pink-400 hover:bg-pink-50 dark:hover:bg-pink-950/40 transition-colors"
+          className="clay-pill-secondary inline-flex items-center gap-1.5 px-4 py-2 rounded-control text-xs font-black text-ink"
         >
           <span>🌸</span>
           <span>Về Trang Chủ</span>
@@ -278,13 +277,11 @@ export default function ProfilePage() {
       </div>
 
       {/* ── Hero Header ── */}
-      <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-pink-500 via-rose-500 to-purple-600 p-6 shadow-xl shadow-pink-500/20">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent" />
-
+      <div className="clay-cushion-pink rounded-surface p-6 sm:p-7 relative overflow-hidden shadow-lg">
         <div className="relative flex items-center gap-5">
           {/* Avatar */}
-          <div className="relative group">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden border-3 border-white/50 shadow-lg bg-white/20 flex-shrink-0">
+          <div className="relative group shrink-0">
+            <div className="clay-inset-well relative w-20 h-20 rounded-control overflow-hidden bg-ground">
               {currentAvatar ? (
                 <Image
                   src={currentAvatar}
@@ -307,7 +304,7 @@ export default function ProfilePage() {
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={!!pendingRequest || uploadingAvatar}
-              className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-white text-pink-600 rounded-full flex items-center justify-center shadow-md text-xs font-black hover:bg-pink-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="clay-pill-secondary absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full flex items-center justify-center shadow-md text-xs font-black disabled:opacity-50 disabled:cursor-not-allowed"
               title="Đổi ảnh đại diện"
             >
               📷
@@ -322,16 +319,16 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex-1 min-w-0">
-            <h1 className="font-serif font-black text-xl text-white truncate">
+            <h1 className="font-sans font-black text-xl sm:text-2xl text-ink truncate">
               {profile?.full_name ?? 'Chưa cập nhật tên'}
             </h1>
-            <p className="text-pink-100 text-sm font-semibold truncate">{email}</p>
+            <p className="text-ink-secondary text-sm font-semibold truncate">{email}</p>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
-              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black ${kycBadge.color}`}>
+              <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black ${kycBadge.color}`}>
                 {kycBadge.icon} {kycBadge.label}
               </span>
               {profile?.is_admin && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">
+                <span className="clay-cushion-lavender inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black text-ink">
                   🛡️ Quản trị viên
                 </span>
               )}
@@ -342,17 +339,17 @@ export default function ProfilePage() {
 
       {/* ── Pending Request Banner ── */}
       {pendingRequest && (
-        <div className="mb-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border-2 border-amber-200 dark:border-amber-800/60 text-sm">
-          <div className="flex items-start gap-2">
+        <div className="clay-cushion-warm p-4 rounded-control text-sm">
+          <div className="flex items-start gap-2.5">
             <span className="text-xl flex-shrink-0">⏳</span>
             <div>
-              <p className="font-black text-amber-800 dark:text-amber-300">
+              <p className="font-black text-ink">
                 Bạn đang có yêu cầu thay đổi thông tin đang chờ Admin duyệt
               </p>
-              <p className="text-amber-700/70 dark:text-amber-400/70 text-xs mt-1 font-semibold">
+              <p className="text-ink-secondary text-xs mt-1 font-semibold">
                 Gửi lúc: {new Date(pendingRequest.created_at).toLocaleString('vi-VN')}
               </p>
-              <div className="mt-2 text-xs space-y-0.5 font-semibold text-amber-800 dark:text-amber-400">
+              <div className="mt-2 text-xs space-y-0.5 font-semibold text-ink">
                 {pendingRequest.requested_full_name && (
                   <p>• Tên mới: <span className="font-black">{pendingRequest.requested_full_name}</span></p>
                 )}
@@ -375,23 +372,23 @@ export default function ProfilePage() {
       {(profile?.kyc_status === 'unsubmitted' || profile?.kyc_status === 'rejected') && (
         <Link
           href="/profile/kyc"
-          className="flex items-center gap-3 mb-4 p-4 rounded-xl bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 border-2 border-purple-200 dark:border-purple-800/50 hover:border-purple-400 dark:hover:border-purple-600 transition-colors group"
+          className="clay-cushion-lavender flex items-center gap-3 p-4 rounded-control hover:scale-[1.01] transition-transform group text-ink"
         >
           <span className="text-2xl">🪪</span>
           <div className="flex-1">
-            <p className="font-black text-purple-800 dark:text-purple-300 text-sm group-hover:text-purple-600 dark:group-hover:text-purple-200 transition-colors">
+            <p className="font-black text-sm group-hover:text-accent transition-colors">
               {profile?.kyc_status === 'rejected' ? '⚠️ KYC bị từ chối — Nộp lại ngay' : 'Xác minh danh tính (KYC) để thuê đồ'}
             </p>
-            <p className="text-xs text-purple-600/70 dark:text-purple-400/70 font-semibold mt-0.5">
+            <p className="text-xs text-ink-secondary font-semibold mt-0.5">
               Tải ảnh CCCD lên để được Admin xác minh và bắt đầu đặt thuê trang phục
             </p>
           </div>
-          <span className="text-purple-400 group-hover:translate-x-1 transition-transform">›</span>
+          <span className="text-accent group-hover:translate-x-1 transition-transform font-black">›</span>
         </Link>
       )}
 
       {/* ── Tab Switcher ── */}
-      <div className="flex bg-zinc-100 dark:bg-zinc-800/80 p-1 rounded-xl mb-5 text-xs font-black gap-1">
+      <div className="clay-surface p-1.5 rounded-control flex text-xs font-black gap-1.5">
         {[
           { id: 'info' as const, label: '👤 Thông Tin Cá Nhân' },
           { id: 'password' as const, label: '🔒 Đổi Mật Khẩu' },
@@ -404,10 +401,10 @@ export default function ProfilePage() {
               setErrorMsg(null)
               setPasswordMsg(null)
             }}
-            className={`flex-1 py-2.5 px-3 rounded-lg transition-all ${
+            className={`flex-1 py-2.5 px-3 rounded-control transition-all ${
               activeTab === tab.id
-                ? 'bg-white dark:bg-zinc-900 text-pink-600 dark:text-pink-400 shadow-sm border border-rose-200 dark:border-pink-950'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+                ? 'clay-pill-primary text-ink'
+                : 'clay-pill-secondary text-ink-secondary'
             }`}
           >
             {tab.label}
@@ -418,30 +415,30 @@ export default function ProfilePage() {
       {/* ── TAB 1: THÔNG TIN CÁ NHÂN ── */}
       {activeTab === 'info' && (
         <form onSubmit={handleSubmitInfoChange} className="space-y-4">
-          <div className="bg-white dark:bg-[#1f1a24] border-2 border-rose-100 dark:border-pink-950/60 rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-rose-100 dark:border-pink-950/40">
+          <div className="clay-tray rounded-tray p-6 sm:p-7 space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-surface-support/60 dark:border-white/10">
               <span className="text-base">✨</span>
-              <h2 className="font-black text-sm text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
+              <h2 className="font-sans font-black text-sm text-ink uppercase tracking-wider">
                 Thông Tin Cá Nhân
               </h2>
             </div>
 
             {/* Email (readonly) */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-black text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+              <label className="block text-xs font-black text-ink-secondary uppercase tracking-wider">
                 Email (không thể thay đổi)
               </label>
               <input
                 type="email"
                 value={email}
                 readOnly
-                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 text-sm font-semibold text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
+                className="clay-inset-well w-full px-4 py-3 rounded-control bg-ground/50 text-sm font-semibold text-ink-secondary cursor-not-allowed"
               />
             </div>
 
             {/* Họ tên */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
+              <label className="block text-xs font-black text-ink uppercase tracking-wider">
                 Họ và Tên
               </label>
               <input
@@ -450,13 +447,13 @@ export default function ProfilePage() {
                 onChange={(e) => setFormFullName(e.target.value)}
                 disabled={!!pendingRequest}
                 placeholder="Nhập họ tên đầy đủ"
-                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 focus:border-pink-400 dark:focus:border-pink-600 bg-white dark:bg-zinc-800/50 text-sm font-semibold text-zinc-900 dark:text-zinc-100 outline-none transition-colors placeholder:text-zinc-300 dark:placeholder:text-zinc-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="clay-inset-well w-full px-4 py-3 rounded-control bg-ground text-sm font-semibold text-ink placeholder:text-ink-secondary/50 outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
 
             {/* Số điện thoại */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
+              <label className="block text-xs font-black text-ink uppercase tracking-wider">
                 Số Điện Thoại
               </label>
               <input
@@ -465,13 +462,13 @@ export default function ProfilePage() {
                 onChange={(e) => setFormPhone(e.target.value)}
                 disabled={!!pendingRequest}
                 placeholder="VD: 0912 345 678"
-                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 focus:border-pink-400 dark:focus:border-pink-600 bg-white dark:bg-zinc-800/50 text-sm font-semibold text-zinc-900 dark:text-zinc-100 outline-none transition-colors placeholder:text-zinc-300 dark:placeholder:text-zinc-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="clay-inset-well w-full px-4 py-3 rounded-control bg-ground text-sm font-semibold text-ink placeholder:text-ink-secondary/50 outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
 
             {/* Địa chỉ nhận hàng */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
+              <label className="block text-xs font-black text-ink uppercase tracking-wider">
                 Địa Chỉ Nhận Hàng Mặc Định
               </label>
               <textarea
@@ -480,25 +477,25 @@ export default function ProfilePage() {
                 disabled={!!pendingRequest}
                 rows={3}
                 placeholder="VD: 123 Nguyễn Trãi, Phường 3, Quận 5, TP.HCM"
-                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 focus:border-pink-400 dark:focus:border-pink-600 bg-white dark:bg-zinc-800/50 text-sm font-semibold text-zinc-900 dark:text-zinc-100 outline-none transition-colors placeholder:text-zinc-300 dark:placeholder:text-zinc-600 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                className="clay-inset-well w-full px-4 py-3 rounded-control bg-ground text-sm font-semibold text-ink placeholder:text-ink-secondary/50 outline-none focus:ring-2 focus:ring-accent resize-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
 
             {/* Avatar preview info */}
             {formAvatarUrl && formAvatarUrl !== profile?.avatar_url && (
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-pink-950/20 border border-pink-200 dark:border-pink-900/50 text-xs text-pink-700 dark:text-pink-400 font-semibold">
+              <div className="clay-cushion-pink p-3.5 rounded-control text-xs text-ink font-semibold">
                 📷 Đã chọn ảnh đại diện mới — sẽ được cập nhật khi Admin duyệt
               </div>
             )}
 
             {/* Messages */}
             {successMsg && (
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border-2 border-emerald-200 dark:border-emerald-900/50 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <div className="clay-cushion-mint p-3.5 rounded-control text-xs font-semibold text-ink">
                 {successMsg}
               </div>
             )}
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/20 border-2 border-rose-200 dark:border-rose-900/50 text-xs font-semibold text-rose-700 dark:text-rose-400">
+              <div className="clay-cushion-pink p-3.5 rounded-control text-xs font-semibold text-ink">
                 {errorMsg}
               </div>
             )}
@@ -506,7 +503,7 @@ export default function ProfilePage() {
 
           {/* Submit note */}
           {!pendingRequest && (
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-500 font-semibold text-center px-2">
+            <p className="text-[11px] text-ink-secondary font-semibold text-center px-2">
               ⚠️ Thay đổi thông tin sẽ cần Admin duyệt trước khi có hiệu lực
             </p>
           )}
@@ -514,7 +511,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={!!pendingRequest || submitting || uploadingAvatar}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-sm uppercase tracking-wider shadow-lg shadow-pink-500/25 transition-all hover:scale-[1.01] hover:shadow-pink-500/35 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none"
+            className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting
               ? '⏳ Đang gửi...'
@@ -528,21 +525,21 @@ export default function ProfilePage() {
       {/* ── TAB 2: ĐỔI MẬT KHẨU ── */}
       {activeTab === 'password' && (
         <form onSubmit={handleChangePassword} className="space-y-4">
-          <div className="bg-white dark:bg-[#1f1a24] border-2 border-rose-100 dark:border-pink-950/60 rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-rose-100 dark:border-pink-950/40">
+          <div className="clay-tray rounded-tray p-6 sm:p-7 space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-surface-support/60 dark:border-white/10">
               <span className="text-base">🔒</span>
-              <h2 className="font-black text-sm text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
+              <h2 className="font-sans font-black text-sm text-ink uppercase tracking-wider">
                 Đổi Mật Khẩu
               </h2>
             </div>
 
-            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 text-xs font-semibold text-blue-700 dark:text-blue-400">
+            <div className="clay-cushion-lavender p-3.5 rounded-control text-xs font-semibold text-ink">
               ℹ️ Đổi mật khẩu được áp dụng ngay lập tức, không cần Admin duyệt.
             </div>
 
             {/* Mật khẩu mới */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
+              <label className="block text-xs font-black text-ink uppercase tracking-wider">
                 Mật Khẩu Mới
               </label>
               <div className="relative">
@@ -551,12 +548,12 @@ export default function ProfilePage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Tối thiểu 6 ký tự"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 focus:border-pink-400 dark:focus:border-pink-600 bg-white dark:bg-zinc-800/50 text-sm font-semibold text-zinc-900 dark:text-zinc-100 outline-none transition-colors placeholder:text-zinc-300 dark:placeholder:text-zinc-600"
+                  className="clay-inset-well w-full px-4 py-3 pr-10 rounded-control bg-ground text-sm font-semibold text-ink placeholder:text-ink-secondary/50 outline-none focus:ring-2 focus:ring-accent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink transition-colors"
                 >
                   {showNewPassword ? '🙈' : '👁️'}
                 </button>
@@ -565,7 +562,7 @@ export default function ProfilePage() {
 
             {/* Xác nhận mật khẩu */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
+              <label className="block text-xs font-black text-ink uppercase tracking-wider">
                 Xác Nhận Mật Khẩu Mới
               </label>
               <div className="relative">
@@ -574,12 +571,12 @@ export default function ProfilePage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Nhập lại mật khẩu mới"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 focus:border-pink-400 dark:focus:border-pink-600 bg-white dark:bg-zinc-800/50 text-sm font-semibold text-zinc-900 dark:text-zinc-100 outline-none transition-colors placeholder:text-zinc-300 dark:placeholder:text-zinc-600"
+                  className="clay-inset-well w-full px-4 py-3 pr-10 rounded-control bg-ground text-sm font-semibold text-ink placeholder:text-ink-secondary/50 outline-none focus:ring-2 focus:ring-accent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink transition-colors"
                 >
                   {showConfirmPassword ? '🙈' : '👁️'}
                 </button>
@@ -595,10 +592,10 @@ export default function ProfilePage() {
             {/* Message */}
             {passwordMsg && (
               <div
-                className={`p-3 rounded-xl border-2 text-xs font-semibold ${
+                className={`p-3.5 rounded-control text-xs font-semibold ${
                   passwordMsg.type === 'success'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400'
-                    : 'bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400'
+                    ? 'clay-cushion-mint text-ink'
+                    : 'clay-cushion-pink text-ink'
                 }`}
               >
                 {passwordMsg.text}
@@ -609,7 +606,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={submitting || !newPassword || !confirmPassword}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white font-black text-sm uppercase tracking-wider shadow-lg shadow-purple-500/25 transition-all hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100 disabled:shadow-none"
+            className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? '⏳ Đang cập nhật...' : '🔒 Đổi Mật Khẩu Ngay'}
           </button>
@@ -617,25 +614,25 @@ export default function ProfilePage() {
       )}
 
       {/* ── Quick Links ── */}
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-3.5">
         <Link
           href="/profile/bookings"
-          className="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-[#1f1a24] border-2 border-zinc-100 dark:border-zinc-800 hover:border-pink-300 dark:hover:border-pink-800 transition-colors group"
+          className="clay-surface rounded-control p-4.5 flex items-center gap-3.5 hover:scale-[1.02] transition-transform group"
         >
           <span className="text-2xl">📦</span>
           <div>
-            <p className="font-black text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-pink-600 dark:group-hover:text-pink-400 transition-colors">Đơn Thuê</p>
-            <p className="text-[11px] text-zinc-500 font-semibold">Xem lịch sử thuê đồ</p>
+            <p className="font-sans font-black text-sm text-ink group-hover:text-accent transition-colors">Đơn Thuê</p>
+            <p className="text-[11px] text-ink-secondary font-semibold">Xem lịch sử thuê đồ</p>
           </div>
         </Link>
         <Link
           href="/profile/kyc"
-          className="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-[#1f1a24] border-2 border-zinc-100 dark:border-zinc-800 hover:border-purple-300 dark:hover:border-purple-800 transition-colors group"
+          className="clay-surface rounded-control p-4.5 flex items-center gap-3.5 hover:scale-[1.02] transition-transform group"
         >
           <span className="text-2xl">🪪</span>
           <div>
-            <p className="font-black text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">Xác Minh KYC</p>
-            <p className="text-[11px] text-zinc-500 font-semibold">Xem trạng thái CCCD</p>
+            <p className="font-sans font-black text-sm text-ink group-hover:text-accent transition-colors">Xác Minh KYC</p>
+            <p className="text-[11px] text-ink-secondary font-semibold">Xem trạng thái CCCD</p>
           </div>
         </Link>
       </div>

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
+import { Be_Vietnam_Pro, Instrument_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-instrument-sans",
+  display: "swap",
+});
 const vietnameseSans = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700", "800"],
@@ -51,7 +57,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${vietnameseSans.variable} ${elegantSerif.variable} antialiased bg-background text-foreground transition-colors duration-200`}>
+      <body className={`${instrumentSans.variable} ${vietnameseSans.variable} ${elegantSerif.variable} antialiased bg-background text-foreground transition-colors duration-200`}>
         <ThemeProvider>
           {children}
           <FloatingChatWidget />

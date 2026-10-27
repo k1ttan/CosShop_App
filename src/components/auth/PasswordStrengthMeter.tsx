@@ -48,7 +48,7 @@ export function PasswordStrengthMeter({
 
       {/* Real-time Requirement Checklist */}
       {showChecklist && (
-        <div className="grid grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-900/40 border border-zinc-200/70 dark:border-zinc-800 text-[11px]">
+        <div className="grid grid-cols-2 gap-1.5 p-3 rounded-control clay-inset-well text-[11px]">
           <div className="flex items-center gap-1.5">
             <span>{criteria.minLength ? '✅' : '⚪'}</span>
             <span

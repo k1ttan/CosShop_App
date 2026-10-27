@@ -60,24 +60,24 @@ export default async function DashboardPage() {
   ])
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+    <div className="min-h-screen bg-ground text-ink py-8 px-4 sm:px-6">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-black text-[10px] uppercase border border-purple-300 dark:border-purple-800">
+              <span className="clay-cushion-lavender px-3 py-1 rounded-pill text-ink font-black text-[10px] uppercase">
                 Admin Panel
               </span>
-              <span className="text-xs text-zinc-500 font-bold">{user.email}</span>
+              <span className="text-xs text-ink-secondary font-bold">{user.email}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-zinc-900 dark:text-white mt-1">
+            <h1 className="text-2xl sm:text-3xl font-serif font-black tracking-tight text-ink mt-2">
               Bảng Quản Trị Hệ Thống CosRent
             </h1>
           </div>
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="py-2 px-4 rounded border-2 border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-black uppercase tracking-wider transition-colors"
+              className="clay-pill-secondary px-4 py-2 text-xs font-black uppercase tracking-wider"
             >
               Xem Cửa hàng
             </Link>

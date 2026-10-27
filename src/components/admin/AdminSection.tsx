@@ -571,43 +571,43 @@ export function AdminSection({
 
   return (
     <section className="py-4 max-w-6xl mx-auto space-y-6">
-      <div className="bg-white dark:bg-zinc-900 border-2 border-zinc-200 dark:border-zinc-800 rounded p-6 shadow-xl space-y-6">
+      <div className="clay-tray rounded-tray p-6 sm:p-8 space-y-6">
         {/* Header & Stats */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-zinc-200 dark:border-zinc-800 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl">🛡️</span>
-              <h2 className="font-serif font-black text-xl text-zinc-900 dark:text-zinc-100">
+              <h2 className="font-serif font-black text-xl text-ink">
                 Trung Tâm Điều Hành Quản Trị
               </h2>
             </div>
-            <p className="text-xs text-zinc-500 mt-1 font-semibold">
+            <p className="text-xs text-ink-secondary mt-1 font-semibold">
               Quản lý danh sách đơn thuê, phê duyệt KYC và thêm/sửa/xoá kho trang phục.
             </p>
           </div>
 
           {/* Stats Bar */}
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2.5 flex-wrap">
             {[
-              { label: 'Tổng kho', value: stats.totalCostumes, color: 'text-purple-600' },
-              { label: 'Đang xử lý', value: stats.activeBookings, color: 'text-blue-600' },
-              { label: 'Chờ duyệt KYC', value: stats.pendingKyc, color: 'text-amber-600' },
-              { label: 'Duyệt hồ sơ', value: stats.pendingProfileChanges ?? profileRequests.length, color: 'text-violet-600' },
-              { label: 'Trễ hạn ⚠', value: stats.overdueBookings, color: 'text-red-600' },
+              { label: 'Tổng kho', value: stats.totalCostumes, cushion: 'clay-cushion-lavender' },
+              { label: 'Đang xử lý', value: stats.activeBookings, cushion: 'clay-cushion-cool' },
+              { label: 'Chờ duyệt KYC', value: stats.pendingKyc, cushion: 'clay-cushion-warm' },
+              { label: 'Duyệt hồ sơ', value: stats.pendingProfileChanges ?? profileRequests.length, cushion: 'clay-cushion-mint' },
+              { label: 'Trễ hạn ⚠', value: stats.overdueBookings, cushion: 'clay-cushion-pink' },
             ].map((s) => (
               <div
                 key={s.label}
-                className="text-center px-3 py-2 rounded border-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 min-w-[70px]"
+                className={`text-center px-4 py-2.5 rounded-control ${s.cushion} min-w-[80px] shadow-sm`}
               >
-                <div className={`text-base font-black ${s.color}`}>{s.value}</div>
-                <div className="text-[10px] text-zinc-500 font-bold">{s.label}</div>
+                <div className="text-base font-black text-ink">{s.value}</div>
+                <div className="text-[10px] text-ink-secondary font-black">{s.label}</div>
               </div>
             ))}
           </div>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex flex-wrap bg-zinc-100 dark:bg-zinc-800 p-1 rounded text-xs font-black gap-1">
+        <div className="flex flex-wrap clay-inset-well p-1.5 rounded-pill text-xs font-black gap-1.5">
           {[
             { id: 'bookings', label: `📦 Đơn Thuê (${bookings.length})` },
             { id: 'inventory', label: `👘 Kho Trang Phục (${costumes.length})` },
@@ -618,10 +618,10 @@ export function AdminSection({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`px-4 py-2 rounded transition-all ${
+              className={`px-4 py-2 rounded-pill transition-all ${
                 activeTab === tab.id
-                  ? 'bg-white dark:bg-zinc-900 text-purple-600 shadow-sm border border-zinc-200 dark:border-zinc-700'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  ? 'clay-pill-primary text-ink'
+                  : 'clay-pill-secondary text-ink-secondary hover:text-ink'
               }`}
             >
               {tab.label}
@@ -643,34 +643,34 @@ export function AdminSection({
 
         {/* ── TAB 2: INVENTORY MANAGEMENT (CRUD) ── */}
         {activeTab === 'inventory' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+          <div className="space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <div>
-                <h3 className="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-wider">
+                <h3 className="font-serif font-black text-base text-ink">
                   Kho Trang Phục ({costumes.length} bộ)
                 </h3>
-                <p className="text-xs text-zinc-500 font-semibold">
+                <p className="text-xs text-ink-secondary font-medium">
                   Thêm, cập nhật số lượng, chỉnh sửa giá cọc/thuê hoặc xoá bộ trang phục.
                 </p>
               </div>
               <button
                 onClick={openCreateModal}
-                className="px-4 py-2 rounded bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider transition-colors shadow-sm flex items-center gap-1.5"
+                className="clay-pill-primary px-4 py-2 text-xs font-black uppercase tracking-wider flex items-center gap-1.5"
               >
                 <span>➕</span> Thêm Trang Phục Mới
               </button>
             </div>
 
             {loadingCostumes && (
-              <div className="text-center py-10 text-xs font-semibold text-zinc-500">
+              <div className="text-center py-10 text-xs font-semibold text-ink-secondary">
                 Đang tải danh sách kho đồ...
               </div>
             )}
 
             {!loadingCostumes && costumes.length === 0 && (
-              <div className="text-center py-12 bg-zinc-50 dark:bg-zinc-800/40 rounded border-2 border-dashed border-zinc-200 dark:border-zinc-800">
+              <div className="text-center py-12 clay-inset-well rounded-control">
                 <span className="text-3xl block mb-2">👘</span>
-                <p className="text-sm font-black text-zinc-700 dark:text-zinc-300">
+                <p className="text-sm font-black text-ink">
                   Kho đồ hiện tại đang trống
                 </p>
               </div>
@@ -680,72 +680,72 @@ export function AdminSection({
               {costumes.map((cos) => (
                 <div
                   key={cos.id}
-                  className="p-4 rounded border-2 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 text-xs space-y-3 flex flex-col justify-between"
+                  className="clay-surface rounded-control p-5 text-xs space-y-3 flex flex-col justify-between"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div className="flex justify-between items-start gap-2">
                       <div>
-                        <h4 className="font-black text-sm text-zinc-900 dark:text-zinc-100">
+                        <h4 className="font-serif font-black text-base text-ink">
                           {cos.character}
                         </h4>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <p className="text-zinc-500 text-[11px] font-semibold">{cos.series}</p>
+                        <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                          <p className="text-ink-secondary text-[11px] font-semibold">{cos.series}</p>
                           {cos.brand && (
-                            <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
+                            <span className="text-[10px] font-black px-2 py-0.5 rounded-pill clay-cushion-lavender text-ink">
                               🏷️ {cos.brand}
                             </span>
                           )}
                         </div>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                        className={`px-2.5 py-0.5 rounded-pill text-[10px] font-black uppercase ${
                           cos.status === 'available'
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                            ? 'clay-cushion-mint text-ink'
                             : cos.status === 'hidden'
-                            ? 'bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300'
-                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                            ? 'clay-inset-well text-ink-secondary'
+                            : 'clay-cushion-warm text-ink'
                         }`}
                       >
                         {cos.status}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-[11px] bg-white dark:bg-zinc-900 p-2.5 rounded border border-zinc-200 dark:border-zinc-700">
+                    <div className="grid grid-cols-2 gap-2 text-[11px] clay-inset-well p-3 rounded-control">
                       <div>
-                        <span className="text-zinc-400 font-bold block">Kho:</span>
-                        <b className="text-purple-600 font-black">{cos.quantity} bộ</b>
+                        <span className="text-ink-secondary font-bold block">Kho:</span>
+                        <b className="text-accent font-black">{cos.quantity} bộ</b>
                       </div>
                       <div>
-                        <span className="text-zinc-400 font-bold block">Tiền cọc:</span>
-                        <b className="text-emerald-600 font-black">
+                        <span className="text-ink-secondary font-bold block">Tiền cọc:</span>
+                        <b className="text-emerald-700 dark:text-emerald-400 font-black">
                           {formatVND(cos.deposit_price)}
                         </b>
                       </div>
                       <div>
-                        <span className="text-zinc-400 font-bold block">🏠 Giá Test (nhà):</span>
+                        <span className="text-ink-secondary font-bold block">🏠 Giá Test (nhà):</span>
                         <b className="text-pink-600 dark:text-pink-400 font-black">
                           {formatVND(cos.rent_price_per_day)}/ngày
                         </b>
                       </div>
                       <div>
-                        <span className="text-zinc-400 font-bold block">🎪 Giá Fes/Shoot:</span>
-                        <b className="text-purple-600 dark:text-purple-400 font-black">
+                        <span className="text-ink-secondary font-bold block">🎪 Giá Fes/Shoot:</span>
+                        <b className="text-accent font-black">
                           {formatVND(cos.rent_price_fes ?? (Math.round((cos.rent_price_per_day * 1.4) / 10000) * 10000))}/ngày
                         </b>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+                  <div className="flex gap-2 pt-3 border-t border-[var(--border)]">
                     <button
                       onClick={() => openEditModal(cos)}
-                      className="flex-1 py-1.5 rounded bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 text-zinc-800 dark:text-zinc-100 font-black text-xs transition-colors"
+                      className="flex-1 py-2.5 clay-pill-secondary font-black text-xs"
                     >
                       ✏️ Sửa
                     </button>
                     <button
                       onClick={() => handleDeleteCostume(cos)}
-                      className="py-1.5 px-3 rounded bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 font-black text-xs transition-colors"
+                      className="py-2 px-3.5 rounded-pill bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 font-black text-xs transition-colors"
                       title="Xoá cứng khỏi database (nếu chưa có đơn thuê)"
                     >
                       🗑️ Xoá

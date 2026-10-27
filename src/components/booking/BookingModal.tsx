@@ -100,38 +100,38 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200"
         onClick={onClose}
       >
         <div
-          className="bg-white dark:bg-[#1a1522] border-2 border-rose-200/90 dark:border-pink-900/60 rounded-3xl max-w-2xl w-full max-h-[94vh] overflow-y-auto shadow-2xl p-4 sm:p-6 space-y-4"
+          className="clay-tray rounded-tray max-w-2xl w-full max-h-[94vh] overflow-y-auto p-5 sm:p-7 space-y-5"
           onClick={(e) => e.stopPropagation()}
         >
           
           {/* Header: Series, Brand, Character & Nút Đóng */}
-          <div className="flex items-start justify-between border-b pb-3 border-rose-100 dark:border-pink-950/80">
-            <div className="space-y-1 pr-2">
+          <div className="flex items-start justify-between border-b pb-4 border-surface-support/60 dark:border-white/10">
+            <div className="space-y-1.5 pr-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-black text-pink-600 dark:text-pink-400 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-xs font-black text-accent uppercase tracking-wider flex items-center gap-1">
                   🌸 {costume.series}
                 </span>
                 {costume.brand ? (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-1">
+                  <span className="clay-cushion-lavender px-3 py-0.5 rounded-full text-[11px] font-black text-ink flex items-center gap-1">
                     🏷️ Hãng: {costume.brand}
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-ground/80 text-ink-secondary">
                     🏷️ Hãng: Đang cập nhật
                   </span>
                 )}
               </div>
-              <h2 className="font-serif text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-100 leading-tight">
+              <h2 className="font-sans text-xl sm:text-2xl font-black text-ink leading-tight">
                 {costume.character}
               </h2>
             </div>
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-rose-50 dark:bg-pink-950/60 text-zinc-500 hover:text-pink-600 dark:hover:text-pink-300 flex items-center justify-center font-black transition-colors border border-rose-200/60 dark:border-pink-900/40 shrink-0"
+              className="clay-pill-secondary w-10 h-10 rounded-full flex items-center justify-center font-black text-ink shrink-0"
               title="Đóng"
             >
               ✕
@@ -139,11 +139,11 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
           </div>
 
           {/* KHUNG DANH SÁCH ẢNH & PREVIEW */}
-          <div className="space-y-2">
+          <div className="space-y-3">
             {/* Ảnh xem trước lớn - click vào mở popup kích cỡ đầy đủ */}
             <div
               onClick={() => setIsLightboxOpen(true)}
-              className="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-2xl overflow-hidden bg-zinc-950 border-2 border-rose-200/80 dark:border-pink-900/40 cursor-zoom-in group shadow-inner"
+              className="clay-inset-well relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-surface overflow-hidden bg-ground cursor-zoom-in group"
               title="Bấm để xem ảnh kích cỡ đầy đủ"
             >
               <Image
@@ -163,7 +163,7 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
                       e.stopPropagation()
                       handlePrevImage()
                     }}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-pink-600 text-white flex items-center justify-center text-lg font-black shadow-lg transition-all"
+                    className="clay-pill-secondary absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-lg font-black text-ink shadow-lg"
                     title="Ảnh trước"
                   >
                     ‹
@@ -174,7 +174,7 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
                       e.stopPropagation()
                       handleNextImage()
                     }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-pink-600 text-white flex items-center justify-center text-lg font-black shadow-lg transition-all"
+                    className="clay-pill-secondary absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-lg font-black text-ink shadow-lg"
                     title="Ảnh sau"
                   >
                     ›
@@ -183,25 +183,25 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
               )}
 
               {/* Huy hiệu hướng dẫn zoom */}
-              <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-[11px] font-black text-white/90 pointer-events-none">
+              <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-ground/85 backdrop-blur-md text-[11px] font-black text-ink shadow-xs pointer-events-none">
                 <span>🔍 Phóng to</span>
-                <span className="text-white/60">({activeImageIndex + 1}/{images.length})</span>
+                <span className="text-ink-secondary">({activeImageIndex + 1}/{images.length})</span>
               </div>
             </div>
 
             {/* Khung List Danh Sách Thumbnail Các Ảnh */}
             {images.length > 1 && (
-              <div className="p-2 rounded-xl bg-rose-50/50 dark:bg-pink-950/20 border border-rose-200/60 dark:border-pink-900/40">
-                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
+              <div className="clay-surface p-2.5 rounded-control">
+                <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-thin">
                   {images.map((imgUrl, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
+                      className={`clay-inset-well relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-control overflow-hidden transition-all ${
                         idx === activeImageIndex
-                          ? 'border-pink-500 dark:border-pink-400 ring-2 ring-pink-400/50 scale-105 shadow-md'
-                          : 'border-zinc-200 dark:border-zinc-800 opacity-70 hover:opacity-100 hover:border-pink-300'
+                          ? 'ring-3 ring-accent scale-105'
+                          : 'opacity-70 hover:opacity-100'
                       }`}
                     >
                       <Image
@@ -218,24 +218,24 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
           </div>
 
           {/* BẢNG THÔNG TIN CHI TIẾT & GIÁ TIỀN NỔI BẬT */}
-          <div className="bg-rose-50/70 dark:bg-pink-950/25 p-4 rounded-2xl border-2 border-rose-200/80 dark:border-pink-900/40 space-y-3.5">
+          <div className="clay-surface p-5 rounded-surface space-y-4">
             {/* Hiển thị đầy đủ tên đồ không bị cắt */}
-            <div className="border-b pb-2.5 border-rose-200/60 dark:border-pink-900/40">
-              <span className="text-[11px] font-black uppercase text-pink-600 dark:text-pink-400 block mb-1">
+            <div className="border-b pb-3 border-surface-support/60 dark:border-white/10">
+              <span className="text-[11px] font-black uppercase text-accent block mb-1">
                 Tên bộ trang phục:
               </span>
-              <p className="text-sm sm:text-base font-black text-zinc-900 dark:text-zinc-100 break-words leading-snug">
+              <p className="text-sm sm:text-base font-black text-ink break-words leading-snug">
                 {costume.name}
               </p>
             </div>
 
             {/* KHỐI LỰA CHỌN GIÁ THUÊ NỔI BẬT: TEST VS FES/SHOOT */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-pink-600 dark:text-pink-400 flex items-center gap-1">
+                <span className="text-xs font-black uppercase tracking-wider text-accent flex items-center gap-1">
                   ✨ Chọn mục đích thuê (Giá thuê linh hoạt):
                 </span>
-                <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                <span className="text-[11px] font-bold text-ink-secondary">
                   Giá test rẻ hơn ~40%
                 </span>
               </div>
@@ -245,27 +245,27 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
                 <button
                   type="button"
                   onClick={() => setSelectedRentalType('test')}
-                  className={`p-3.5 rounded-2xl text-left border-2 transition-all relative ${
+                  className={`p-4 rounded-control text-left transition-all relative ${
                     selectedRentalType === 'test'
-                      ? 'bg-gradient-to-br from-pink-500/10 to-rose-500/20 border-pink-500 dark:border-pink-400 shadow-md ring-2 ring-pink-400/40'
-                      : 'bg-white dark:bg-[#221c2d] border-zinc-200 dark:border-zinc-800 hover:border-pink-300'
+                      ? 'clay-cushion-pink ring-2 ring-accent'
+                      : 'clay-surface hover:scale-[1.01]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black text-zinc-800 dark:text-zinc-200 flex items-center gap-1">
+                    <span className="text-xs font-black text-ink flex items-center gap-1">
                       🏠 Mặc Test Trong Nhà
                     </span>
                     {selectedRentalType === 'test' && (
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-pink-500 text-white">
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-accent text-white">
                         ✓ Đang chọn
                       </span>
                     )}
                   </div>
-                  <div className="text-lg sm:text-xl font-black text-pink-600 dark:text-pink-400">
+                  <div className="text-lg sm:text-xl font-black text-ink font-sans">
                     {formatVND(testPrice)}
-                    <span className="text-xs font-semibold text-zinc-500 ml-1">/ngày</span>
+                    <span className="text-xs font-semibold text-ink-secondary ml-1">/ngày</span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold mt-1">
+                  <p className="text-[11px] text-ink-secondary font-semibold mt-1">
                     Thử size, chụp test tại gia, không đi ra ngoài
                   </p>
                 </button>
@@ -274,27 +274,27 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
                 <button
                   type="button"
                   onClick={() => setSelectedRentalType('fes')}
-                  className={`p-3.5 rounded-2xl text-left border-2 transition-all relative ${
+                  className={`p-4 rounded-control text-left transition-all relative ${
                     selectedRentalType === 'fes'
-                      ? 'bg-gradient-to-br from-purple-500/10 to-indigo-500/20 border-purple-500 dark:border-purple-400 shadow-md ring-2 ring-purple-400/40'
-                      : 'bg-white dark:bg-[#221c2d] border-zinc-200 dark:border-zinc-800 hover:border-purple-300'
+                      ? 'clay-cushion-lavender ring-2 ring-accent'
+                      : 'clay-surface hover:scale-[1.01]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black text-zinc-800 dark:text-zinc-200 flex items-center gap-1">
+                    <span className="text-xs font-black text-ink flex items-center gap-1">
                       🎪 Đi Fes / Đi Shoot
                     </span>
                     {selectedRentalType === 'fes' && (
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-600 text-white">
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-accent text-white">
                         ✓ Đang chọn
                       </span>
                     )}
                   </div>
-                  <div className="text-lg sm:text-xl font-black text-purple-600 dark:text-purple-400">
+                  <div className="text-lg sm:text-xl font-black text-ink font-sans">
                     {formatVND(fesPrice)}
-                    <span className="text-xs font-semibold text-zinc-500 ml-1">/ngày</span>
+                    <span className="text-xs font-semibold text-ink-secondary ml-1">/ngày</span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold mt-1">
+                  <p className="text-[11px] text-ink-secondary font-semibold mt-1">
                     Tham gia Festival sự kiện, chụp Studio, ngoại cảnh
                   </p>
                 </button>
@@ -303,38 +303,38 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
 
             {/* Các thông số khác: Tiền cọc & Số lượng kho */}
             <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-              <div className="p-3 rounded-xl bg-white dark:bg-[#221c2d] border border-rose-200 dark:border-pink-900/60 shadow-xs">
-                <span className="text-zinc-500 dark:text-zinc-400 font-semibold block text-[11px]">
+              <div className="clay-surface p-3.5 rounded-control">
+                <span className="text-ink-secondary font-semibold block text-[11px]">
                   Tiền cọc bảo chứng:
                 </span>
-                <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
+                <span className="text-base font-black text-emerald-600 dark:text-emerald-400 font-sans">
                   {formatVND(costume.deposit_price)}
                 </span>
-                <span className="block text-[10px] text-zinc-400 font-bold mt-0.5">
-                  (Hoàn lại 100% khi trả đồ nguyên vẹn)
+                <span className="block text-[10px] text-ink-secondary font-bold mt-0.5">
+                  (Hoàn lại 100% khi trả đồ)
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-white dark:bg-[#221c2d] border border-rose-200 dark:border-pink-900/60 shadow-xs">
-                <span className="text-zinc-500 dark:text-zinc-400 font-semibold block text-[11px]">
+              <div className="clay-surface p-3.5 rounded-control">
+                <span className="text-ink-secondary font-semibold block text-[11px]">
                   Tình trạng kho:
                 </span>
-                <span className="text-sm font-black text-zinc-900 dark:text-zinc-100 block mt-0.5">
+                <span className="text-sm font-black text-ink block mt-0.5">
                   {costume.quantity} bộ sẵn sàng ✨
                 </span>
-                <span className="block text-[10px] text-pink-600 dark:text-pink-400 font-bold mt-0.5">
-                  Hãng đồ: {costume.brand || 'Tiêu chuẩn'}
+                <span className="block text-[10px] text-accent font-bold mt-0.5">
+                  Hãng: {costume.brand || 'Tiêu chuẩn'}
                 </span>
               </div>
             </div>
 
             {/* Mô tả chi tiết (Description) */}
             {costume.description && (
-              <div className="pt-2 border-t border-rose-200/60 dark:border-pink-900/40">
-                <span className="text-[11px] font-black uppercase text-pink-600 dark:text-pink-400 block mb-1">
+              <div className="pt-2 border-t border-surface-support/60 dark:border-white/10">
+                <span className="text-[11px] font-black uppercase text-accent block mb-1">
                   Mô tả chi tiết:
                 </span>
-                <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed font-semibold whitespace-pre-line">
+                <p className="text-xs text-ink leading-relaxed font-semibold whitespace-pre-line">
                   {costume.description}
                 </p>
               </div>
@@ -346,19 +346,19 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
             <button
               type="button"
               onClick={() => setShowSchedule(!showSchedule)}
-              className="w-full py-2.5 px-3 rounded-xl border-2 border-rose-200 dark:border-pink-900/60 hover:border-pink-500 flex items-center justify-between text-xs font-black text-zinc-800 dark:text-zinc-200 transition-colors bg-rose-50/50 dark:bg-pink-950/20"
+              className="clay-pill-secondary w-full py-3 px-4 rounded-control flex items-center justify-between text-xs font-black text-ink"
             >
               <div className="flex items-center gap-2">
                 <span>📅</span>
                 <span>{showSchedule ? 'Thu gọn Lịch Đặt Thuê (Schedule View)' : 'Xem Lịch Đặt Thuê (Schedule View) của bộ này'}</span>
               </div>
-              <span className="text-pink-600 dark:text-pink-400 font-black">{showSchedule ? '▲ Đóng' : '▼ Mở xem'}</span>
+              <span className="text-accent font-black">{showSchedule ? '▲ Đóng' : '▼ Mở xem'}</span>
             </button>
 
             {showSchedule && (
               <div className="pt-2">
                 {isLoadingBookings ? (
-                  <div className="text-center py-6 text-xs text-zinc-500 font-semibold">
+                  <div className="text-center py-6 text-xs text-ink-secondary font-semibold">
                     Đang tải lịch thuê...
                   </div>
                 ) : (
@@ -375,10 +375,10 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
           </div>
 
           {/* Footer Action: Add to Cart & Note */}
-          <div className="space-y-2 pt-2">
+          <div className="space-y-2.5 pt-2">
             <button
               onClick={handleAddToCart}
-              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 hover:from-pink-700 hover:to-indigo-700 text-white font-black text-sm shadow-xl shadow-pink-600/30 transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
+              className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm flex items-center justify-center gap-2"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -388,7 +388,7 @@ export function BookingModal({ costume, onClose, onSuccess }: BookingModalProps)
               </span>
             </button>
 
-            <p className="text-[11px] text-zinc-500 text-center font-semibold">
+            <p className="text-[11px] text-ink-secondary text-center font-semibold">
               💡 Khoảng ngày thuê, địa chỉ nhận hàng và tổng tiền sẽ được hoàn tất tại trang Thanh toán sau khi bấm Đặt hàng từ giỏ.
             </p>
           </div>

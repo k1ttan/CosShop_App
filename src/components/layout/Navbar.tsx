@@ -105,26 +105,26 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
   return (
     <>
       {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/95 dark:bg-[#1a1522]/95 border-b-2 border-rose-200/80 dark:border-pink-950/80 shadow-sm transition-all">
+      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--dp-color-surface)]/90 dark:bg-[#1a1522]/90 border-b border-white/80 dark:border-white/5 shadow-[0_10px_25px_-10px_rgba(60,40,70,0.06)] transition-all">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           {/* Logo & Brand */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 via-rose-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-pink-500/25 group-hover:scale-105 group-hover:rotate-3 transition-transform">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--dp-color-accent)] dark:bg-pink-600 flex items-center justify-center text-white shadow-[0_6px_14px_rgba(246,163,202,0.45),inset_2px_2px_4px_rgba(255,255,255,0.85),inset_-2px_-2px_4px_rgba(180,90,130,0.25)] border border-white/70 group-hover:scale-105 group-hover:rotate-3 transition-transform">
               <span className="text-xl font-bold">🌸</span>
             </div>
             <div>
-              <span className="font-serif font-black text-xl tracking-tight bg-gradient-to-r from-pink-600 via-rose-600 to-purple-600 dark:from-pink-300 dark:to-purple-300 bg-clip-text text-transparent">
+              <span className="font-serif font-black text-xl tracking-tight text-[var(--dp-color-ink)] dark:text-pink-200">
                 CosRent
               </span>
-              <span className="block text-[10px] font-black tracking-wider text-pink-500 dark:text-pink-400 uppercase -mt-1 flex items-center gap-1">
+              <span className="block text-[10px] font-black tracking-wider text-[var(--dp-color-accent)] dark:text-pink-400 uppercase -mt-1 flex items-center gap-1">
                 Cosplay Rental ✨
               </span>
             </div>
           </Link>
 
           {/* Quick Search Tagline / Badges */}
-          <div className="hidden sm:flex items-center gap-2 text-xs text-rose-900/80 dark:text-pink-200 bg-rose-50/80 dark:bg-pink-950/40 px-3.5 py-1.5 rounded-full border border-rose-200 dark:border-pink-900/60 shadow-xs">
-            <span className="inline-block w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
+          <div className="hidden sm:flex items-center gap-2 text-xs text-[var(--dp-color-ink)] bg-[var(--dp-color-surface-warm)] px-3.5 py-1.5 rounded-full border border-white/80 shadow-[inset_1px_1px_3px_rgba(255,255,255,0.9),0_4px_10px_rgba(249,231,168,0.3)]">
+            <span className="inline-block w-2 h-2 rounded-full bg-[var(--dp-color-accent)] animate-pulse"></span>
             <span className="font-bold">✨ Đặt cọc an tâm • Giữ lịch chuẩn 100% 💖</span>
           </div>
 
@@ -137,7 +137,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             {isAdmin && (
               <Link
                 href="/dashboard"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider transition-colors shadow-sm"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full clay-cushion-lavender text-xs font-black uppercase tracking-wider transition-transform hover:scale-105"
               >
                 <span>⚙️ Quản trị</span>
               </Link>
@@ -159,19 +159,19 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     <Link
                       href="/tracking"
-                      className="hidden sm:inline-flex px-3 py-1.5 rounded-full border border-rose-200 dark:border-pink-900 hover:bg-rose-50 dark:hover:bg-pink-950/40 text-xs font-black text-rose-600 dark:text-pink-400 transition-colors"
+                      className="hidden sm:inline-flex px-3.5 py-1.5 clay-pill-secondary text-xs"
                     >
                       🔍 Tra cứu
                     </Link>
                     <Link
                       href="/login"
-                      className="px-3 py-1.5 rounded-full border-2 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300 transition-colors"
+                      className="px-3.5 py-1.5 clay-pill-secondary text-xs uppercase tracking-wider"
                     >
                       Đăng nhập
                     </Link>
                     <Link
                       href="/register"
-                      className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm"
+                      className="hidden sm:inline-flex px-4 py-1.5 clay-pill-primary text-xs uppercase tracking-wider"
                     >
                       Đăng ký
                     </Link>
@@ -183,10 +183,10 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             {/* Cart Trigger */}
             <button
               onClick={onOpenCart}
-              className="relative p-2.5 rounded hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200 transition-colors"
+              className="relative p-2.5 rounded-full clay-pill-secondary text-[var(--dp-color-ink)]"
               aria-label="Giỏ hàng"
             >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -195,7 +195,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
                 />
               </svg>
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-pink-500 to-rose-600 text-white text-[11px] font-black w-5 h-5 rounded flex items-center justify-center shadow-md animate-bounce">
+                <span className="absolute -top-1 -right-1 bg-[var(--dp-color-accent)] text-[#383139] text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-[0_3px_8px_rgba(246,163,202,0.6),inset_1px_1px_2px_rgba(255,255,255,0.9)] animate-bounce">
                   {cartCount}
                 </span>
               )}
@@ -205,13 +205,13 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
       </header>
 
       {/* Mobile Bottom Navigation Bar (Fixed bottom for mobile-first) */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#1a1522]/95 backdrop-blur-lg border-t-2 border-rose-200 dark:border-pink-950/80 py-2.5 px-6 flex items-center justify-around shadow-2xl safe-area-pb">
+      <nav className="sm:hidden fixed bottom-3 left-3 right-3 z-50 clay-tray px-4 py-2 flex items-center justify-around shadow-[0_12px_32px_rgba(60,40,70,0.15)] border border-white/80 dark:border-white/10 safe-area-pb">
         <Link
           href="/"
-          className={`flex flex-col items-center gap-1 text-[11px] font-black transition-colors ${
+          className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
             pathname === '/'
-              ? 'text-pink-600 dark:text-pink-400'
-              : 'text-zinc-500 hover:text-pink-600 dark:hover:text-pink-300'
+              ? 'clay-pill-primary text-[#383139]'
+              : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
           }`}
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -222,13 +222,13 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
 
         <button
           onClick={onOpenCart}
-          className="relative flex flex-col items-center gap-1 text-[11px] font-black text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          className="relative flex flex-col items-center gap-1 text-[11px] font-black text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)] transition-colors px-2.5 py-1"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
           {cartCount > 0 && (
-            <span className="absolute -top-1 right-2 bg-rose-500 text-white text-[9px] font-black w-4 h-4 rounded flex items-center justify-center">
+            <span className="absolute -top-1 right-2 bg-[var(--dp-color-accent)] text-[#383139] text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
               {cartCount}
             </span>
           )}
@@ -238,10 +238,10 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
         {isAdmin ? (
           <Link
             href="/dashboard"
-            className={`flex flex-col items-center gap-1 text-[11px] font-black transition-colors ${
+            className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
               pathname.startsWith('/dashboard')
-                ? 'text-purple-600 dark:text-purple-400'
-                : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
+                ? 'clay-cushion-lavender text-[#382c4f]'
+                : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
             }`}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -253,10 +253,10 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
           <>
             <Link
               href="/profile/bookings"
-              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-colors ${
+              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
                 pathname.startsWith('/profile/bookings')
-                  ? 'text-pink-600 dark:text-pink-400'
-                  : 'text-zinc-500 hover:text-pink-600 dark:hover:text-pink-300'
+                  ? 'clay-pill-primary text-[#383139]'
+                  : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
               }`}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -266,10 +266,10 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             </Link>
             <Link
               href="/profile"
-              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-colors ${
+              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
                 pathname === '/profile'
-                  ? 'text-pink-600 dark:text-pink-400'
-                  : 'text-zinc-500 hover:text-pink-600 dark:hover:text-pink-300'
+                  ? 'clay-pill-primary text-[#383139]'
+                  : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
               }`}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -282,10 +282,10 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
           <>
             <Link
               href="/tracking"
-              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-colors ${
+              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
                 pathname.startsWith('/tracking')
-                  ? 'text-pink-600 dark:text-pink-400'
-                  : 'text-zinc-500 hover:text-pink-600 dark:hover:text-pink-300'
+                  ? 'clay-cushion-cool text-[#17374f]'
+                  : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
               }`}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -295,7 +295,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             </Link>
             <Link
               href="/login"
-              className="flex flex-col items-center gap-1 text-[11px] font-black text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+              className="flex flex-col items-center gap-1 text-[11px] font-black text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)] transition-colors px-2.5 py-1"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
@@ -307,7 +307,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
 
         <div className="flex flex-col items-center gap-0.5">
           <ThemeToggle className="!w-7 !h-7 !p-1" />
-          <span className="text-[10px] font-black text-zinc-500 dark:text-zinc-400">Giao diện</span>
+          <span className="text-[10px] font-black text-[var(--dp-color-ink-secondary)]">Giao diện</span>
         </div>
       </nav>
     </>

@@ -31,7 +31,7 @@ export function ThemeToggle({ className = '', showLabel = false }: ThemeTogglePr
     <button
       type="button"
       onClick={toggleTheme}
-      className={`relative inline-flex items-center justify-center p-2 rounded-full border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors shadow-sm cursor-pointer ${className}`}
+      className={`relative inline-flex items-center justify-center p-2 rounded-full clay-pill-secondary hover:scale-105 active:scale-95 cursor-pointer ${className}`}
       aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
       title={isDark ? 'Chế độ Sáng' : 'Chế độ Tối'}
     >

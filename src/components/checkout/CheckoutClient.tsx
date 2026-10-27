@@ -273,47 +273,47 @@ export function CheckoutClient() {
   // MÀN HÌNH THÀNH CÔNG SAU KHI ĐẶT HÀNG
   if (paymentSuccess) {
     return (
-      <div className="max-w-xl mx-auto py-12 px-4 text-center space-y-6">
-        <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-500 flex items-center justify-center text-4xl shadow-lg border-2 border-emerald-300 dark:border-emerald-800 animate-in zoom-in-75 duration-300">
+      <div className="clay-tray rounded-tray max-w-xl mx-auto py-12 px-6 text-center space-y-6 text-ink">
+        <div className="clay-cushion-mint w-20 h-20 mx-auto rounded-full text-ink flex items-center justify-center text-4xl shadow-lg font-black animate-in zoom-in-75 duration-300">
           ✓
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-black uppercase tracking-wider text-pink-600 dark:text-pink-400 bg-pink-100 dark:bg-pink-950/60 px-3 py-1 rounded-full">
+          <span className="clay-cushion-pink text-xs font-black uppercase tracking-wider text-ink px-3.5 py-1 rounded-full inline-block">
             🌸 Đặt thuê thành công
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-black text-zinc-900 dark:text-zinc-100">
+          <h2 className="font-sans text-2xl sm:text-3xl font-black text-ink">
             Cảm ơn bạn đã lựa chọn CosRent!
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 font-semibold max-w-md mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-ink-secondary font-semibold max-w-md mx-auto leading-relaxed">
             Đơn đặt thuê đã được ghi nhận. Shop đang kiểm tra phụ kiện, giặt hấp diệt khuẩn và chuẩn bị gửi đồ đúng hẹn cho bạn.
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#1a1522] border-2 border-rose-200 dark:border-pink-900/60 shadow-sm text-left space-y-2 text-xs">
-          <div className="flex justify-between font-bold text-zinc-500">
+        <div className="clay-surface p-5 rounded-surface text-left space-y-2.5 text-xs">
+          <div className="flex justify-between font-bold text-ink-secondary">
             <span>Phương thức:</span>
-            <span className="text-zinc-800 dark:text-zinc-200">
+            <span className="text-ink">
               {shippingMethod === 'self_pickup' ? 'Tự đến shop lấy' : 'Giao hàng tận nơi'}
             </span>
           </div>
-          <div className="flex justify-between font-bold text-zinc-500">
+          <div className="flex justify-between font-bold text-ink-secondary">
             <span>Người nhận:</span>
-            <span className="text-zinc-800 dark:text-zinc-200 font-black">
+            <span className="text-ink font-black">
               {recipientName || loggedInUser?.full_name || 'Khách hàng'} - {recipientPhone || loggedInUser?.phone}
             </span>
           </div>
           {shippingAddress && (
-            <div className="flex justify-between font-bold text-zinc-500">
+            <div className="flex justify-between font-bold text-ink-secondary">
               <span>Địa chỉ:</span>
-              <span className="text-zinc-800 dark:text-zinc-200 text-right max-w-[280px]">
+              <span className="text-ink text-right max-w-[280px]">
                 {shippingAddress}
               </span>
             </div>
           )}
-          <div className="flex justify-between font-bold text-zinc-500 border-t pt-2 border-rose-100 dark:border-pink-950">
+          <div className="flex justify-between font-bold text-ink-secondary border-t pt-2.5 border-surface-support/60 dark:border-white/10">
             <span>Tổng thanh toán:</span>
-            <span className="text-sm font-black text-pink-600 dark:text-pink-400">
+            <span className="text-sm font-black text-accent font-sans">
               {formatVND(grandTotal)}
             </span>
           </div>
@@ -323,14 +323,14 @@ export function CheckoutClient() {
           {loggedInUser ? (
             <Link
               href="/profile/bookings"
-              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 text-white font-black text-xs shadow-lg shadow-pink-600/30 transition-all"
+              className="clay-pill-primary w-full sm:w-auto px-6 py-3.5 rounded-control text-ink font-black text-xs"
             >
               Xem đơn hàng của tôi ➔
             </Link>
           ) : (
             <Link
               href="/tracking"
-              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 text-white font-black text-xs shadow-lg shadow-pink-600/30 transition-all"
+              className="clay-pill-primary w-full sm:w-auto px-6 py-3.5 rounded-control text-ink font-black text-xs"
             >
               Tra cứu tiến trình đơn hàng ➔
             </Link>
@@ -338,7 +338,7 @@ export function CheckoutClient() {
 
           <Link
             href="/"
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-white dark:bg-zinc-800 border border-rose-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-black text-xs hover:bg-rose-50 transition-all"
+            className="clay-pill-secondary w-full sm:w-auto px-6 py-3.5 rounded-control text-ink font-black text-xs"
           >
             Về trang chủ
           </Link>
@@ -350,18 +350,18 @@ export function CheckoutClient() {
   // NẾU GIỎ HÀNG TRỐNG
   if (items.length === 0) {
     return (
-      <div className="max-w-md mx-auto py-16 px-4 text-center space-y-4">
+      <div className="clay-tray rounded-tray max-w-md mx-auto py-16 px-6 text-center space-y-4 text-ink">
         <span className="text-5xl block mb-2">🛍️</span>
-        <h2 className="font-serif text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-100">
+        <h2 className="font-sans text-xl sm:text-2xl font-black text-ink">
           Giỏ đồ của bạn đang trống
         </h2>
-        <p className="text-xs text-zinc-500 font-semibold">
+        <p className="text-xs text-ink-secondary font-semibold">
           Vui lòng dạo quanh cửa hàng và chọn những bộ trang phục cosplay xinh xắn bạn yêu thích nhé!
         </p>
         <div className="pt-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-600 to-purple-600 text-white font-black text-xs shadow-lg shadow-pink-600/25 hover:scale-105 transition-all"
+            className="clay-pill-primary inline-flex items-center gap-2 px-6 py-3.5 rounded-control text-ink font-black text-xs"
           >
             <span>Khám phá trang phục ngay</span>
             <span>➔</span>
@@ -372,31 +372,31 @@ export function CheckoutClient() {
   }
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-8 pb-16 text-ink">
       {/* Tiêu đề & Stepper */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h1 className="font-serif text-2xl sm:text-3xl font-black text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+          <h1 className="font-sans text-2xl sm:text-3xl font-black text-ink flex items-center gap-2.5 tracking-tight">
             <span>✨</span>
             <span>Đặt Thuê Trang Phục</span>
           </h1>
 
-          <div className="flex items-center gap-2 text-xs font-bold text-zinc-400">
-            <span className="text-pink-600 dark:text-pink-400">1. Chọn đồ</span>
+          <div className="flex items-center gap-2 text-xs font-bold text-ink-secondary">
+            <span className="text-accent font-bold">1. Chọn đồ</span>
             <span>➔</span>
-            <span className="text-pink-600 dark:text-pink-400 font-black">2. Lịch & Vận chuyển</span>
+            <span className="clay-pill-primary px-3 py-1 rounded-control text-ink text-[11px] font-black">2. Lịch & Vận chuyển</span>
             <span>➔</span>
             <span>3. Hoàn tất</span>
           </div>
         </div>
-        <p className="text-xs text-zinc-500 font-semibold">
+        <p className="text-xs text-ink-secondary font-semibold">
           Chọn ngày nhận và trả đồ trên lịch, điền thông tin người nhận và hoàn tất đơn thuê
         </p>
       </div>
 
       {/* Thông báo lỗi nếu có */}
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-black flex items-center gap-2">
+        <div className="clay-cushion-pink p-4 rounded-control text-ink text-xs font-black flex items-center gap-2">
           <span className="text-base">⚠️</span>
           <span>{errorMsg}</span>
         </div>
@@ -407,15 +407,15 @@ export function CheckoutClient() {
         {/* CỘT TRÁI (7/12): SCHEDULE VIEW & THÔNG TIN GIAO HÀNG */}
         <div className="lg:col-span-7 space-y-6">
           {/* PHẦN 1: CHỌN NGÀY TRÊN LỊCH SCHEDULE VIEW */}
-          <div className="bg-white dark:bg-[#1a1522] rounded-3xl p-5 sm:p-6 border-2 border-rose-200/90 dark:border-pink-900/50 shadow-md space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-rose-100 dark:border-pink-950/80">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">📅</span>
+          <div className="clay-tray rounded-tray p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between pb-4 border-b border-surface-support/60 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <span className="text-2xl">📅</span>
                 <div>
-                  <h3 className="font-serif font-black text-base sm:text-lg text-zinc-900 dark:text-zinc-100">
+                  <h3 className="font-sans font-black text-base sm:text-lg text-ink">
                     Chọn Ngày Thuê Trang Phục
                   </h3>
-                  <p className="text-[11px] text-zinc-500 font-semibold mt-0.5">
+                  <p className="text-[11px] text-ink-secondary font-semibold mt-0.5">
                     Không tính tiền ngày nhận và trả đồ (chỉ tính ngày thực tế mặc) ✨
                   </p>
                 </div>
@@ -425,7 +425,7 @@ export function CheckoutClient() {
             {/* Selector nếu có nhiều trang phục trong giỏ */}
             {items.length > 1 && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-black uppercase text-pink-600 dark:text-pink-400 block">
+                <span className="text-[11px] font-black uppercase text-accent block">
                   Đang chọn lịch cho bộ:
                 </span>
                 <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -437,17 +437,17 @@ export function CheckoutClient() {
                         key={item.costume.id}
                         type="button"
                         onClick={() => setSelectedCostumeId(item.costume.id)}
-                        className={`px-3 py-2 rounded-2xl text-xs font-black whitespace-nowrap border-2 transition-all flex items-center gap-2 ${
+                        className={`px-3.5 py-2 rounded-control text-xs font-black whitespace-nowrap transition-all flex items-center gap-2 ${
                           isSelected
-                            ? 'border-pink-500 bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-300 shadow-xs'
-                            : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-pink-300'
+                            ? 'clay-pill-primary'
+                            : 'clay-pill-secondary'
                         }`}
                       >
                         <span>{item.costume.character}</span>
                         {hasDate ? (
-                          <span className="w-2 h-2 rounded-full bg-emerald-500" title="Đã chọn ngày" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs" title="Đã chọn ngày" />
                         ) : (
-                          <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" title="Chưa chọn ngày" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-rose-400 animate-pulse" title="Chưa chọn ngày" />
                         )}
                       </button>
                     )
@@ -458,24 +458,24 @@ export function CheckoutClient() {
 
             {/* Trạng thái ngày đang chọn */}
             {activeItem && (
-              <div className="p-3 rounded-2xl bg-rose-50/70 dark:bg-pink-950/25 border border-rose-200/80 dark:border-pink-900/40 flex items-center justify-between flex-wrap gap-2 text-xs">
+              <div className="p-4 rounded-control clay-surface flex items-center justify-between flex-wrap gap-2 text-xs">
                 <div>
-                  <span className="font-bold text-zinc-500 dark:text-zinc-400 block text-[10px]">
+                  <span className="font-bold text-ink-secondary block text-[10px]">
                     Khoảng ngày của {activeItem.costume.character}:
                   </span>
                   {activeItem.startDate && activeItem.endDate ? (
-                    <span className="font-black text-pink-600 dark:text-pink-400 text-sm">
+                    <span className="font-black text-accent text-sm">
                       {activeItem.startDate} ➔ {activeItem.endDate} ({activeItem.rentalDays} ngày tính tiền)
                     </span>
                   ) : (
-                    <span className="font-black text-rose-500 text-xs">
+                    <span className="font-black text-accent text-xs">
                       👉 Hãy bấm chọn ngày bắt đầu & kết thúc trên lịch bên dưới
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-zinc-400">Gói thuê:</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold text-ink-secondary">Gói thuê:</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -484,7 +484,7 @@ export function CheckoutClient() {
                         activeItem.rentalType === 'test' ? 'fes' : 'test'
                       )
                     }
-                    className="text-[11px] font-black px-2 py-0.5 rounded-full bg-pink-600 text-white shadow-xs"
+                    className="clay-pill-primary text-[11px] font-black px-3 py-1 rounded-control text-ink"
                   >
                     {activeItem.rentalType === 'test' ? '🏠 Mặc Test' : '🎪 Đi Fes'} (Đổi)
                   </button>
@@ -494,9 +494,9 @@ export function CheckoutClient() {
 
             {/* Schedule View Calendar */}
             {activeItem && (
-              <div className="pt-1">
+              <div className="pt-2">
                 {isLoadingBookings ? (
-                  <div className="text-center py-10 text-xs text-zinc-500 font-semibold">
+                  <div className="text-center py-10 text-xs text-ink-secondary font-semibold">
                     Đang tải lịch thuê...
                   </div>
                 ) : (
@@ -516,68 +516,68 @@ export function CheckoutClient() {
           </div>
 
           {/* PHẦN 2: FORM THÔNG TIN GIAO NHẬN */}
-          <div className="bg-white dark:bg-[#1a1522] rounded-3xl p-5 sm:p-6 border-2 border-rose-200/90 dark:border-pink-900/50 shadow-md space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-rose-100 dark:border-pink-950/80">
-              <span className="text-xl">🛵</span>
-              <h3 className="font-serif font-black text-base sm:text-lg text-zinc-900 dark:text-zinc-100">
+          <div className="clay-tray rounded-tray p-6 sm:p-8 space-y-5">
+            <div className="flex items-center gap-2.5 pb-4 border-b border-surface-support/60 dark:border-white/10">
+              <span className="text-2xl">🛵</span>
+              <h3 className="font-sans font-black text-base sm:text-lg text-ink">
                 Thông Tin Nhận Đồ & Vận Chuyển
               </h3>
             </div>
 
             {/* Phương thức giao hàng */}
             <div className="space-y-2">
-              <label className="text-xs font-black uppercase text-pink-600 dark:text-pink-400 block">
+              <label className="text-xs font-black uppercase text-accent block">
                 Phương thức nhận hàng:
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleShippingChange('self_pickup')}
-                  className={`p-3 rounded-2xl text-left border-2 transition-all ${
+                  className={`p-3.5 rounded-control text-left transition-all ${
                     shippingMethod === 'self_pickup'
-                      ? 'border-pink-500 bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-300 font-black shadow-xs'
-                      : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold hover:border-pink-300'
+                      ? 'clay-pill-primary'
+                      : 'clay-pill-secondary'
                   }`}
                 >
                   <span className="text-sm block mb-0.5">🏪</span>
-                  <span className="text-xs block">Tự lấy tại Shop</span>
+                  <span className="text-xs block font-black">Tự lấy tại Shop</span>
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Miễn phí (0đ)</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleShippingChange('shop_delivery')}
-                  className={`p-3 rounded-2xl text-left border-2 transition-all ${
+                  className={`p-3.5 rounded-control text-left transition-all ${
                     shippingMethod === 'shop_delivery'
-                      ? 'border-pink-500 bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-300 font-black shadow-xs'
-                      : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold hover:border-pink-300'
+                      ? 'clay-pill-primary'
+                      : 'clay-pill-secondary'
                   }`}
                 >
                   <span className="text-sm block mb-0.5">🛵</span>
-                  <span className="text-xs block">Shop giao tận nơi</span>
-                  <span className="text-[10px] text-zinc-500 font-bold">+35.000đ</span>
+                  <span className="text-xs block font-black">Shop giao tận nơi</span>
+                  <span className="text-[10px] text-ink-secondary font-bold">+35.000đ</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleShippingChange('third_party_courier')}
-                  className={`p-3 rounded-2xl text-left border-2 transition-all ${
+                  className={`p-3.5 rounded-control text-left transition-all ${
                     shippingMethod === 'third_party_courier'
-                      ? 'border-pink-500 bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-300 font-black shadow-xs'
-                      : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold hover:border-pink-300'
+                      ? 'clay-pill-primary'
+                      : 'clay-pill-secondary'
                   }`}
                 >
                   <span className="text-sm block mb-0.5">📦</span>
-                  <span className="text-xs block">Bưu điện GHN/GHTK</span>
-                  <span className="text-[10px] text-zinc-500 font-bold">+35.000đ</span>
+                  <span className="text-xs block font-black">Bưu điện GHN/GHTK</span>
+                  <span className="text-[10px] text-ink-secondary font-bold">+35.000đ</span>
                 </button>
               </div>
             </div>
 
             {/* Thông tin cá nhân người nhận */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-ink">
                   Họ và tên người nhận: <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -585,12 +585,12 @@ export function CheckoutClient() {
                   value={recipientName}
                   onChange={(e) => setRecipientName(e.target.value)}
                   placeholder="Ví dụ: Nguyễn Phương Linh"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#15111b] border-2 border-rose-200 dark:border-pink-900/60 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-pink-500 font-semibold"
+                  className="clay-inset-well w-full px-4 py-3 rounded-control bg-ground text-xs sm:text-sm text-ink placeholder-ink-secondary/60 font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-ink">
                   Số điện thoại liên hệ: <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -598,15 +598,15 @@ export function CheckoutClient() {
                   value={recipientPhone}
                   onChange={(e) => setRecipientPhone(e.target.value)}
                   placeholder="Ví dụ: 0987654321"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#15111b] border-2 border-rose-200 dark:border-pink-900/60 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-pink-500 font-semibold"
+                  className="clay-inset-well w-full px-4 py-3 rounded-control bg-ground text-xs sm:text-sm text-ink placeholder-ink-secondary/60 font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             </div>
 
             {/* Địa chỉ giao hàng nếu không phải tự đến shop */}
             {shippingMethod !== 'self_pickup' && (
-              <div className="space-y-1 pt-1">
-                <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-bold text-ink">
                   Địa chỉ nhận đồ chi tiết: <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -614,14 +614,14 @@ export function CheckoutClient() {
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#15111b] border-2 border-rose-200 dark:border-pink-900/60 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-pink-500 font-semibold"
+                  className="clay-inset-well w-full px-4 py-3 rounded-control bg-ground text-xs sm:text-sm text-ink placeholder-ink-secondary/60 font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             )}
 
             {/* Ghi chú thêm */}
-            <div className="space-y-1 pt-1">
-              <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+            <div className="space-y-1.5 pt-1">
+              <label className="text-xs font-bold text-ink">
                 Ghi chú thêm cho shop (tùy chọn):
               </label>
               <textarea
@@ -629,21 +629,21 @@ export function CheckoutClient() {
                 value={orderNote}
                 onChange={(e) => setOrderNote(e.target.value)}
                 placeholder="Ví dụ: Giao trước 10h sáng, gửi kèm thêm kẹp tóc hoặc hướng dẫn mặc..."
-                className="w-full p-3 rounded-xl bg-white dark:bg-[#15111b] border-2 border-rose-200 dark:border-pink-900/60 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-pink-500 font-semibold"
+                className="clay-inset-well w-full p-3.5 rounded-control bg-ground text-xs text-ink placeholder-ink-secondary/60 font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
           </div>
         </div>
 
         {/* CỘT PHẢI (5/12): TÓM TẮT ĐƠN HÀNG & NÚT THANH TOÁN (STICKY) */}
-        <div className="lg:col-span-5 space-y-5 sticky top-20">
-          <div className="bg-white dark:bg-[#1a1522] rounded-3xl p-5 sm:p-6 border-2 border-rose-200/90 dark:border-pink-900/50 shadow-xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-rose-100 dark:border-pink-950/80">
-              <h3 className="font-serif font-black text-base sm:text-lg text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+        <div className="lg:col-span-5 space-y-5 sticky top-24">
+          <div className="clay-tray rounded-tray p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between pb-4 border-b border-surface-support/60 dark:border-white/10">
+              <h3 className="font-sans font-black text-base sm:text-lg text-ink flex items-center gap-2">
                 <span>🧾</span>
                 <span>Tóm Tắt Đơn Đặt Thuê</span>
               </h3>
-              <span className="text-xs font-bold text-pink-600 dark:text-pink-400">
+              <span className="text-xs font-bold text-accent">
                 {items.length} món
               </span>
             </div>
@@ -655,9 +655,9 @@ export function CheckoutClient() {
                 return (
                   <div
                     key={item.costume.id}
-                    className="p-3 rounded-2xl bg-rose-50/50 dark:bg-pink-950/20 border border-rose-100 dark:border-pink-900/40 flex items-center gap-3 relative group"
+                    className="clay-surface p-3.5 rounded-control flex items-center gap-3 relative group"
                   >
-                    <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-pink-200">
+                    <div className="clay-inset-well relative w-14 h-14 rounded-control overflow-hidden shrink-0 bg-ground">
                       <Image
                         src={item.costume.image_urls[0] || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800'}
                         alt={item.costume.name}
@@ -667,18 +667,18 @@ export function CheckoutClient() {
                     </div>
 
                     <div className="flex-1 min-w-0 pr-4">
-                      <h4 className="text-xs font-black text-zinc-900 dark:text-zinc-100 truncate">
+                      <h4 className="text-xs font-black text-ink truncate">
                         {item.costume.character}
                       </h4>
-                      <p className="text-[10px] text-zinc-500 font-semibold truncate">
+                      <p className="text-[10px] text-ink-secondary font-semibold truncate">
                         {item.costume.name}
                       </p>
                       <div className="flex items-center gap-2 mt-1 text-[11px] font-bold">
-                        <span className="text-pink-600 dark:text-pink-400">
+                        <span className="text-accent">
                           {item.rentalType === 'test' ? 'Mặc Test' : 'Đi Fes'}: {formatVND(dailyRent)}/ngày
                         </span>
                         {item.startDate && item.endDate && (
-                          <span className="text-zinc-400">({item.rentalDays} ngày)</span>
+                          <span className="text-ink-secondary/70">({item.rentalDays} ngày)</span>
                         )}
                       </div>
                     </div>
@@ -686,7 +686,7 @@ export function CheckoutClient() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.costume.id)}
-                      className="absolute top-2 right-2 text-zinc-400 hover:text-rose-500 text-xs font-bold p-1"
+                      className="absolute top-2 right-2 text-ink-secondary hover:text-rose-500 text-xs font-bold p-1"
                       title="Xóa khỏi đơn"
                     >
                       ✕
@@ -697,15 +697,15 @@ export function CheckoutClient() {
             </div>
 
             {/* Bảng chi tiết chi phí */}
-            <div className="space-y-2.5 pt-2 border-t border-rose-100 dark:border-pink-950/80 text-xs">
-              <div className="flex justify-between font-semibold text-zinc-600 dark:text-zinc-400">
+            <div className="space-y-2.5 pt-3 border-t border-surface-support/60 dark:border-white/10 text-xs">
+              <div className="flex justify-between font-semibold text-ink-secondary">
                 <span>Tổng tiền thuê trang phục:</span>
-                <span className="font-black text-zinc-900 dark:text-zinc-100">
+                <span className="font-black text-ink">
                   {formatVND(totalRent)}
                 </span>
               </div>
 
-              <div className="flex justify-between font-semibold text-zinc-600 dark:text-zinc-400">
+              <div className="flex justify-between font-semibold text-ink-secondary">
                 <span className="flex items-center gap-1">
                   <span>Tiền cọc bảo chứng:</span>
                   <span className="text-[10px] text-emerald-500 font-black" title="Hoàn 100% khi trả đồ">
@@ -717,28 +717,28 @@ export function CheckoutClient() {
                 </span>
               </div>
 
-              <div className="flex justify-between font-semibold text-zinc-600 dark:text-zinc-400">
+              <div className="flex justify-between font-semibold text-ink-secondary">
                 <span>Phí vận chuyển:</span>
-                <span className="font-black text-zinc-900 dark:text-zinc-100">
+                <span className="font-black text-ink">
                   {shippingMethod === 'self_pickup' ? '0đ (Tự lấy)' : formatVND(totalShipping)}
                 </span>
               </div>
 
-              <div className="flex justify-between items-baseline pt-2 border-t border-rose-200/60 dark:border-pink-900/40 text-sm">
-                <span className="font-black text-zinc-900 dark:text-zinc-100">Tổng thanh toán:</span>
-                <span className="text-xl font-black text-pink-600 dark:text-pink-400 font-sans">
+              <div className="flex justify-between items-baseline pt-3 border-t border-surface-support/60 dark:border-white/10 text-sm">
+                <span className="font-black text-ink">Tổng thanh toán:</span>
+                <span className="text-xl font-black text-accent font-sans">
                   {formatVND(grandTotal)}
                 </span>
               </div>
             </div>
 
             {/* Nút thanh toán */}
-            <div className="pt-2 space-y-2">
+            <div className="pt-2 space-y-3">
               <button
                 type="button"
                 onClick={handleConfirmOrder}
                 disabled={isProcessing}
-                className="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 hover:from-pink-700 hover:to-indigo-700 text-white font-black text-sm shadow-xl shadow-pink-600/30 transition-all flex items-center justify-center gap-2 hover:scale-[1.01] disabled:opacity-50"
+                className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isProcessing ? (
                   <span>Đang xử lý tạo đơn...</span>
@@ -750,8 +750,8 @@ export function CheckoutClient() {
                 )}
               </button>
 
-              <div className="p-3 rounded-2xl bg-pink-50/50 dark:bg-pink-950/20 border border-pink-200/60 dark:border-pink-900/30 space-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                <div className="flex items-center gap-1.5 font-bold text-pink-700 dark:text-pink-300">
+              <div className="clay-surface p-3.5 rounded-control space-y-1 text-[11px] text-ink-secondary">
+                <div className="flex items-center gap-1.5 font-bold text-accent">
                   <span>🛡️</span>
                   <span>Cam kết bảo chứng từ CosRent:</span>
                 </div>

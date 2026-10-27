@@ -83,7 +83,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'admin@cosrent.vn') THEN
     INSERT INTO auth.users (
       id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-      raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change
     ) VALUES (
       v_admin_id,
       '00000000-0000-0000-0000-000000000000',
@@ -95,7 +96,8 @@ BEGIN
       '{"provider":"email","providers":["email"]}'::jsonb,
       '{"full_name":"Quản Trị Viên CosRent","phone":"0909000001","is_admin":true}'::jsonb,
       NOW(),
-      NOW()
+      NOW(),
+      '', '', '', ''
     );
 
     INSERT INTO public.profiles (
@@ -120,7 +122,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'user1@cosrent.vn') THEN
     INSERT INTO auth.users (
       id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-      raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change
     ) VALUES (
       v_user1_id,
       '00000000-0000-0000-0000-000000000000',
@@ -132,7 +135,8 @@ BEGIN
       '{"provider":"email","providers":["email"]}'::jsonb,
       '{"full_name":"Nguyễn Hà My (Cosplayer)","phone":"0918123456","is_admin":false}'::jsonb,
       NOW(),
-      NOW()
+      NOW(),
+      '', '', '', ''
     );
 
     INSERT INTO public.profiles (
@@ -153,7 +157,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'user2@cosrent.vn') THEN
     INSERT INTO auth.users (
       id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-      raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change
     ) VALUES (
       v_user2_id,
       '00000000-0000-0000-0000-000000000000',
@@ -165,7 +170,8 @@ BEGIN
       '{"provider":"email","providers":["email"]}'::jsonb,
       '{"full_name":"Trần Minh Tuấn","phone":"0987654321","is_admin":false}'::jsonb,
       NOW(),
-      NOW()
+      NOW(),
+      '', '', '', ''
     );
 
     INSERT INTO public.profiles (

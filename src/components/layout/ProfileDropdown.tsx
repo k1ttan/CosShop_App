@@ -48,11 +48,11 @@ export function ProfileDropdown({ user, profile, onSignOut }: ProfileDropdownPro
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full border-2 border-pink-200 dark:border-pink-900/70 hover:border-pink-400 dark:hover:border-pink-500 bg-rose-50/70 dark:bg-pink-950/40 hover:bg-rose-100/60 transition-all shadow-xs group"
+        className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full clay-pill-secondary transition-all group cursor-pointer"
         aria-label="Tài khoản cá nhân"
         aria-expanded={isOpen}
       >
-        <div className="w-7 h-7 rounded-full overflow-hidden bg-gradient-to-tr from-pink-400 to-purple-500 flex items-center justify-center text-white text-xs font-black ring-2 ring-white dark:ring-zinc-900 shadow-xs flex-shrink-0">
+        <div className="w-7 h-7 rounded-full overflow-hidden bg-[var(--dp-color-accent)] flex items-center justify-center text-[var(--dp-color-ink)] text-xs font-black shadow-xs flex-shrink-0">
           {avatarUrl ? (
             <Image
               src={avatarUrl}
@@ -67,12 +67,12 @@ export function ProfileDropdown({ user, profile, onSignOut }: ProfileDropdownPro
           )}
         </div>
 
-        <span className="text-xs font-black text-rose-700 dark:text-pink-300 max-w-[100px] truncate hidden md:inline">
+        <span className="text-xs font-black text-[var(--dp-color-ink)] dark:text-pink-300 max-w-[100px] truncate hidden md:inline">
           {displayName}
         </span>
 
         <svg
-          className={`w-3.5 h-3.5 text-rose-400 group-hover:text-rose-600 transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 text-[var(--dp-color-ink-secondary)] group-hover:text-[var(--dp-color-ink)] transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`}
           fill="none"
@@ -85,9 +85,9 @@ export function ProfileDropdown({ user, profile, onSignOut }: ProfileDropdownPro
 
       {/* Popover Card */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-[#1a1522] border-2 border-rose-200 dark:border-pink-900/60 shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
+        <div className="absolute right-0 mt-2 w-72 clay-surface p-3.5 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
           {/* User Info Header */}
-          <div className="flex items-center gap-3 p-2 bg-gradient-to-r from-rose-50 to-pink-50/50 dark:from-pink-950/40 dark:to-purple-950/20 rounded-xl border border-rose-100 dark:border-pink-900/40 mb-2">
+          <div className="flex items-center gap-3 p-2.5 clay-cushion-pink mb-2.5">
             <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center text-white text-base font-black ring-2 ring-pink-300 dark:ring-pink-700 shadow-md flex-shrink-0">
               {avatarUrl ? (
                 <Image

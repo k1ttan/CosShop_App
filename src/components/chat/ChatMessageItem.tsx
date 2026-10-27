@@ -60,7 +60,7 @@ export function ChatMessageItem({
               image_urls: message.image_urls,
             })
           }
-          className="p-1.5 rounded-full hover:bg-rose-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-pink-600 transition-colors shadow-sm"
+          className="p-1.5 rounded-pill clay-pill-secondary text-ink-secondary hover:text-accent transition-colors shadow-sm"
           title="Trả lời tin nhắn"
           aria-label="Trả lời"
         >
@@ -79,31 +79,31 @@ export function ChatMessageItem({
       <div className={`max-w-[78%] flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
         {/* Thẻ Ngữ Cảnh (Context Card) nếu có đính kèm */}
         {message.context_data && (
-          <div className="mb-1.5 w-full max-w-[280px] bg-white dark:bg-zinc-800 border border-pink-200 dark:border-pink-900/60 rounded-xl p-2 shadow-sm flex items-center gap-2.5">
+          <div className="mb-1.5 w-full max-w-[280px] clay-surface rounded-control p-2.5 shadow-sm flex items-center gap-2.5 text-ink">
             {message.context_data.image && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={message.context_data.image}
                 alt={message.context_data.title}
-                className="w-12 h-14 object-cover rounded-lg shrink-0"
+                className="w-12 h-14 object-cover rounded-control shrink-0 clay-inset-well"
               />
             )}
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-black uppercase tracking-wider text-pink-600 dark:text-pink-400 block">
+              <span className="text-[10px] font-black uppercase tracking-wider text-accent block">
                 {message.context_data.type === 'costume' ? 'Trang phục quan tâm' : 'Đơn thuê cần hỗ trợ'}
               </span>
-              <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+              <p className="text-xs font-bold text-ink truncate">
                 {message.context_data.title}
               </p>
               {message.context_data.price !== undefined && (
-                <p className="text-xs font-semibold text-rose-500">
+                <p className="text-xs font-black text-accent">
                   {message.context_data.price.toLocaleString('vi-VN')} đ
                 </p>
               )}
               {message.context_data.type === 'costume' && (
                 <Link
                   href={`/products/${message.context_data.id}`}
-                  className="text-[10px] text-pink-500 hover:underline font-medium inline-block mt-0.5"
+                  className="text-[10px] text-accent hover:underline font-bold inline-block mt-0.5"
                 >
                   Xem chi tiết đồ ↗
                 </Link>
@@ -114,26 +114,22 @@ export function ChatMessageItem({
 
         {/* Bong bóng tin nhắn */}
         <div
-          className={`rounded-2xl px-3.5 py-2 shadow-sm text-sm break-words ${
+          className={`rounded-control px-3.5 py-2 shadow-sm text-sm break-words ${
             isOwn
-              ? 'bg-gradient-to-r from-pink-500 to-rose-400 text-white rounded-br-xs'
-              : 'bg-white dark:bg-zinc-800/90 border border-rose-100 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-bl-xs'
+              ? 'clay-cushion-pink text-ink rounded-br-xs font-medium'
+              : 'clay-surface text-ink rounded-bl-xs font-medium'
           }`}
         >
           {/* Khối trích dẫn (Quote Reply Preview) */}
           {message.reply_to && (
             <div
               onClick={() => handleScrollToOriginal(message.reply_to!.id)}
-              className={`mb-2 pl-2.5 py-1 pr-2 rounded-lg text-xs cursor-pointer border-l-3 transition-colors ${
-                isOwn
-                  ? 'border-white/80 bg-white/15 text-white/95 hover:bg-white/25'
-                  : 'border-pink-500 bg-rose-50/70 dark:bg-zinc-700/60 text-zinc-700 dark:text-zinc-300 hover:bg-rose-100/60'
-              }`}
+              className="mb-2 pl-2.5 py-1 pr-2 rounded-control text-xs cursor-pointer clay-inset-well text-ink transition-colors"
             >
-              <div className="font-bold text-[11px] opacity-90">
+              <div className="font-bold text-[11px] opacity-90 text-accent">
                 {message.reply_to.sender_role === 'admin' ? 'Shop CosRent' : 'Khách hàng'}
               </div>
-              <div className="truncate text-[11px] mt-0.5">
+              <div className="truncate text-[11px] mt-0.5 text-ink-secondary">
                 {message.reply_to.content || (message.reply_to.image_urls?.length ? '📷 [Hình ảnh]' : '...')}
               </div>
             </div>
@@ -154,13 +150,13 @@ export function ChatMessageItem({
                 <div
                   key={idx}
                   onClick={() => onOpenImages(message.image_urls, idx)}
-                  className="overflow-hidden rounded-xl cursor-pointer hover:opacity-95 transition-opacity"
+                  className="overflow-hidden rounded-control cursor-pointer hover:opacity-95 transition-opacity clay-surface"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img}
                     alt={`Ảnh đính kèm ${idx + 1}`}
-                    className="w-full max-h-48 object-cover rounded-xl shadow-xs hover:scale-105 transition-transform duration-200"
+                    className="w-full max-h-48 object-cover rounded-control shadow-xs hover:scale-105 transition-transform duration-200"
                     loading="lazy"
                   />
                 </div>
@@ -174,11 +170,7 @@ export function ChatMessageItem({
           )}
 
           {/* Thời gian gửi */}
-          <div
-            className={`text-[10px] mt-1 text-right select-none ${
-              isOwn ? 'text-white/75' : 'text-zinc-400 dark:text-zinc-500'
-            }`}
-          >
+          <div className="text-[10px] mt-1 text-right select-none text-ink-secondary font-medium">
             {formatTime(message.created_at)}
           </div>
         </div>

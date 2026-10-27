@@ -74,7 +74,7 @@ export function NotificationBell({ userId }: { userId: string }) {
           setIsOpen((prev) => !prev)
           if (!isOpen) fetchNotifs()
         }}
-        className="relative p-2 rounded-full hover:bg-rose-50 dark:hover:bg-pink-950/40 text-zinc-600 dark:text-zinc-300 hover:text-pink-600 dark:hover:text-pink-400 transition-colors"
+        className="relative p-2 rounded-full clay-pill-secondary text-[var(--dp-color-ink)] transition-transform hover:scale-105 active:scale-95 cursor-pointer"
         aria-label="Thông báo"
         aria-expanded={isOpen}
       >
@@ -88,7 +88,7 @@ export function NotificationBell({ userId }: { userId: string }) {
         </svg>
 
         {unreadCount > 0 && (
-          <span className="absolute top-0 right-0 bg-gradient-to-r from-pink-500 to-rose-600 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md animate-pulse">
+          <span className="absolute -top-1 -right-1 bg-[var(--dp-color-accent)] text-[#383139] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-[0_2px_6px_rgba(246,163,202,0.6)] animate-pulse">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -96,7 +96,7 @@ export function NotificationBell({ userId }: { userId: string }) {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#1a1522] border-2 border-rose-200 dark:border-pink-900/60 shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 clay-surface p-3.5 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
           {/* Header */}
           <div className="flex items-center justify-between pb-2 border-b border-rose-100 dark:border-pink-950/60 px-1">
             <div className="flex items-center gap-1.5">

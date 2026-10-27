@@ -1,48 +1,55 @@
-# KẾ HOẠCH KIỂM THỬ: HỘP CHAT THỜI GIAN THỰC (REALTIME CHAT TEST PLAN)
+# KẾ HOẠCH KIỂM THỬ: GIAO DIỆN CLAYMORPHISM TOÀN DIỆN (CLAYMORPHISM UI TEST PLAN)
 
-**Tính năng:** Messenger-Style Realtime Chat System (CosRent)  
-**Tài liệu đặc tả (Spec):** [`docs/superpowers/specs/2026-10-11-realtime-chat-design.md`](file:///d:/Work/Cos-app/docs/superpowers/specs/2026-10-11-realtime-chat-design.md)  
+**Dự án:** CosRent — Hệ thống Thuê Trang Phục & Phụ Kiện Cosplay  
+**Tài liệu thiết kế quy chuẩn:** [`update.md`](file:///d:/Work/Cos-app/update.md)  
 **Tài liệu gốc (Single Source of Truth):** [`Claude.md`](file:///d:/Work/Cos-app/Claude.md)  
-**Môi trường:** Local Dev (`http://localhost:3000`), Supabase PostgreSQL, Supabase Realtime Channels, Supabase Storage (`chat-attachments`).
+**Môi trường thử nghiệm:** Local Dev (`http://localhost:3000`), Next.js 14.2 App Router, Tailwind CSS 3.4.1.
 
 ---
 
 ## 1. MỤC TIÊU & PHẠM VI KIỂM THỬ
-- Kiểm tra tính toàn vẹn của cơ sở dữ liệu (`conversations`, `chat_messages`, policies RLS, Realtime publication).
-- Kiểm tra toàn bộ các điểm chạm người dùng: Nút mở chat nổi, nút chat từ trang sản phẩm `/products/[id]`, nút chat từ trang theo dõi đơn `/profile/bookings` và `/tracking`.
-- Kiểm tra tính năng đồng bộ 2 chiều tức thì (Realtime Message Exchange) giữa Khách hàng và Quản trị viên.
-- Kiểm tra cơ chế Quote Reply (trích dẫn tin nhắn, click cuộn mượt và highlight tin gốc).
-- Kiểm tra nén ảnh Client-side WebP, hiển thị lưới ảnh và trình xem ảnh Lightbox.
-- Kiểm tra luồng Lưu trữ cuộc trò chuyện (Archive/Closed) của Admin và mở lại phiên mới của User.
-- Kiểm tra giao diện đáp ứng đa thiết bị (PC Desktop và Mobile Responsive) cùng 2 theme (Dark Mode & Light Sakura Mode).
+- **Mục tiêu:** Xác minh toàn bộ các trang, thành phần giao diện đã được chuyển đổi thành công sang ngôn ngữ thiết kế **Claymorphism** (khối nổi 3D, khay chứa bo cong lớn, đệm màu pastel, rãnh chìm inset well, nút điều khiển con nhộng pill tactile), đồng thời **giữ nguyên 100% logic nghiệp vụ** (tách giá thuê/cọc, chống trùng lịch thuê calendar buffer days, thanh toán VNPay, upload KYC CCCD, chat realtime).
+- **Phạm vi giao diện kiểm thử:**
+  1. **Nền tảng & Token toàn cục:** Biến CSS `:root` và `.dark`, font chữ `Instrument Sans` / `Be Vietnam Pro`, viền focus trợ năng 3px.
+  2. **Điều hướng & Bố cục:** Header Navbar khay nổi, theme switcher 3D tròn, profile & notification dropdown, mobile floating bar.
+  3. **Trang chủ & Danh mục:** Hero banner đệm hồng lớn, 3 đệm hỗ trợ pastel, thanh tìm kiếm rãnh chìm, thẻ trang phục 3D, modal xem nhanh.
+  4. **Chi tiết trang phục & Đặt thuê:** Thư viện ảnh rãnh chìm, khay lịch chọn ngày mint/pink/lavender/warm, kệ so sánh giá gói Test vs Fes, modal đặt cọc.
+  5. **Giỏ hàng & Thanh toán:** Drawer giỏ hàng trượt khay cong lớn, trang checkout, biểu mẫu người nhận & đơn vị vận chuyển.
+  6. **Hồ sơ cá nhân & Đơn hàng:** Thẻ thông tin khách hàng, upload CCCD rãnh chìm, thẻ hành trình 6 bước, modal xác nhận nhận đồ unbox.
+  7. **Tra cứu đơn hàng (Guest Tracking):** Khay tìm kiếm trực tuyến, thẻ kết quả vận chuyển, đơn vị vận chuyển bên thứ 3.
+  8. **Bảng điều khiển quản trị (Admin Dashboard):** 5 đệm thống kê pastel, bộ chuyển tab con nhộng, danh sách kho đồ & duyệt KYC.
+  9. **Khung chat tư vấn trực tuyến (Realtime Chat):** Bong bóng nổi hình cầu 3D, cửa sổ chat khay nổi, bong bóng tin nhắn đệm hồng & trắng ngà, ô nhập liệu rãnh chìm.
+  10. **Trang xác thực (Login & Register):** Khay đăng nhập/đăng ký bo cong lớn, thanh đo độ mạnh mật khẩu rãnh chìm.
 
 ---
 
-## 2. HỆ THỐNG BẢNG TESTCASE CHI TIẾT (TESTCASE SPECIFICATION)
+## 2. MA TRẬN TEST CASE CHI TIẾT (TEST SPECIFICATION)
 
-| Testcase ID | Hạng mục | Mô tả Ca kiểm thử | Điều kiện tiên quyết | Các bước thực hiện | Kết quả mong đợi | Mức độ ưu tiên | Trạng thái |
-| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
-| **TC-CHAT-01** | Khởi tạo hội thoại | Khách hàng đã login bấm nút chat từ trang sản phẩm | Đã login, ở trang `/products/[id]` | 1. Bấm nút "Trò chuyện thêm về trang phục này trước khi đặt"<br>2. Nhập tin nhắn và gửi | Hộp chat mở ra, Thẻ trang phục (ảnh, tên, giá) ghim trên khung chat và đính kèm vào tin nhắn, Admin nhận được tin nhắn và thẻ ngữ cảnh. | **P0** | ⏳ Chờ test |
-| **TC-CHAT-02** | Khởi tạo hội thoại | Khách hàng bấm nút chat từ trang theo dõi đơn hàng | Đã login, có đơn hàng tại `/profile/bookings` | 1. Bấm nút "Hỏi shop về đơn này"<br>2. Gửi tin nhắn hỏi | Hộp chat mở ra với Thẻ thông tin đơn hàng đính kèm, Admin click xem được mã đơn và trạng thái. | **P0** | ⏳ Chờ test |
-| **TC-CHAT-03** | Khách vãng lai | Khách chưa đăng nhập bấm nút chat | Khách vãng lai (Guest) | Bấm vào bong bóng chat nổi hoặc nút chat tại trang chi tiết | Hiển thị Modal/Toast yêu cầu đăng nhập, bấm "Đăng nhập ngay" chuyển sang `/login?redirect=...`. | **P1** | ⏳ Chờ test |
-| **TC-CHAT-04** | Đồng bộ Realtime | Nhắn tin 2 chiều tức thì giữa User và Admin | Mở đồng thời 2 tab (1 User, 1 Admin) | 1. User gửi tin nhắn văn bản<br>2. Admin gửi tin phản hồi | Tin nhắn xuất hiện tức thì (< 100ms) ở cả 2 màn hình mà không cần reload trang. | **P0** | ⏳ Chờ test |
-| **TC-CHAT-05** | Quote Reply | Trả lời trích dẫn tin nhắn trên PC | Có sẵn tin nhắn trong hội thoại | 1. Rê chuột (Hover) lên tin nhắn đối phương<br>2. Bấm icon Reply ↩<br>3. Gõ câu trả lời và gửi | Xuất hiện thanh "Đang trả lời". Tin gửi đi có khối trích dẫn tin gốc. Click vào khối trích dẫn thì khung chat tự cuộn tới tin gốc và nháy viền hồng. | **P0** | ⏳ Chờ test |
-| **TC-CHAT-06** | Quote Reply | Trả lời trích dẫn tin nhắn trên Mobile | Giao diện thu nhỏ màn hình mobile | 1. Chạm (Tap) hoặc bấm Reply<br>2. Gửi tin nhắn trả lời | Trích dẫn chính xác nội dung tin gốc, cuộn mượt khi click. | **P1** | ⏳ Chờ test |
-| **TC-CHAT-07** | Nén & Gửi ảnh | Gửi từ 1 đến 3 ảnh dung lượng lớn (> 5MB) | Có sẵn file ảnh độ phân giải cao | 1. Bấm icon Ảnh 🖼️, chọn 1-3 ảnh<br>2. Xem thumbnail preview<br>3. Bấm Gửi | Ảnh được nén tự động sang WebP (< 600KB, cạnh dài $\le 1920$px), upload lên bucket `chat-attachments`, hiển thị lưới ảnh đẹp mắt. | **P0** | ⏳ Chờ test |
-| **TC-CHAT-08** | Lightbox Phóng to | Xem ảnh toàn màn hình trong khung chat | Tin nhắn đã có ảnh gửi | Click vào bất kỳ ảnh nào trong bong bóng chat | Mở Lightbox toàn màn hình nền đen mờ, nút ✕ đóng hoặc phím ESC, chuyển ảnh bằng phím mũi tên. | **P1** | ⏳ Chờ test |
-| **TC-CHAT-09** | Lưu trữ (Archive) | Admin lưu trữ cuộc trò chuyện đã xong | Cuộc trò chuyện đang `active` | 1. Admin bấm nút "Lưu trữ cuộc trò chuyện"<br>2. Xác nhận đóng | Cuộc hội thoại chuyển sang trạng thái `closed`, chuyển vào tab "Đã lưu trữ" của Admin. User thấy thông báo phiên đóng và nút "Bắt đầu phiên hỗ trợ mới". | **P0** | ⏳ Chờ test |
-| **TC-CHAT-10** | Tạo phiên mới | User tạo phiên mới sau khi phiên cũ đã đóng | Phiên trước đó đã `closed` | User bấm "🌸 Bắt đầu phiên hỗ trợ mới" | Hệ thống tạo conversation `active` mới, lịch sử cũ vẫn được lưu trữ tra cứu. | **P1** | ⏳ Chờ test |
-| **TC-CHAT-11** | Thông báo & Âm thanh | Nhận tin nhắn mới khi đang thu nhỏ chat | User hoặc Admin đang đóng khung chat | Đối phương gửi 1 tin nhắn mới | Bong bóng chat cập nhật huy hiệu đỏ đếm số tin chưa đọc (Badge), phát âm thanh 'ting' nhẹ nhàng. | **P1** | ⏳ Chờ test |
-| **TC-CHAT-12** | Responsive & Theme | Đa thiết bị và chuyển Theme Sáng/Tối | Màn hình PC / Mobile | 1. Đổi giữa Light Mode và Dark Mode<br>2. Co giãn kích thước màn hình | Bong bóng chat, màu nền, độ tương phản chữ và hình ảnh hiển thị rõ ràng, không bị lỗi vỡ layout hoặc chìm màu chữ. | **P1** | ⏳ Chờ test |
-| **TC-CHAT-13** | Xử lý file lỗi | Người dùng chọn file không phải ảnh | Đang mở ô chọn tệp | Chọn file văn bản PDF / DOCX | Bị lọc bỏ tự động, không thực hiện nén hay upload lên server. | **P2** | ⏳ Chờ test |
-| **TC-CHAT-14** | Cách ly tài khoản | Đăng xuất tài khoản A và đăng nhập tài khoản B trên cùng thiết bị | Đang login tài khoản A có tin nhắn chat | 1. Bấm Đăng xuất từ tài khoản A<br>2. Kiểm tra cửa sổ chat<br>3. Đăng nhập tài khoản B | Cửa sổ chat của A đóng lại, toàn bộ tin nhắn A bị xóa sạch; khi B login chỉ hiển thị cuộc hội thoại của riêng B, không rò rỉ dữ liệu của A. | **P0** | ⏳ Chờ test |
-| **TC-CHAT-15** | Ẩn trên Auth/Admin | Mở chat ở trang chủ rồi bấm chuyển sang trang Đăng nhập / Đăng ký | Đang mở khung chat ở trang chủ (`/`) | 1. Bấm nút "Đăng nhập" trên Header chuyển sang `/login`<br>2. Kiểm tra giao diện `/login` và `/register` | Khung chat tự động đóng lại (`closeChat`), toàn bộ bong bóng chat và cửa sổ chat biến mất hoàn toàn trên trang `/login` và `/register`. Khi quay lại trang chủ hoặc trang sản phẩm thì bong bóng chat hiển thị lại bình thường. | **P0** | ⏳ Chờ test |
+| Testcase ID | Khu vực kiểm thử | Mô tả ca kiểm thử | Các bước thực hiện | Kết quả mong đợi | Mức độ ưu tiên | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: |
+| **TC-CLAY-01** | Global Design Tokens | Kiểm tra hiển thị nền, font chữ và màu sắc theo chuẩn Claymorphism | 1. Mở trang chủ trên trình duyệt<br>2. Kiểm tra màu nền kem ngà `#fffdf7`<br>3. Kiểm tra font `Instrument Sans` | Nền kem ấm, chữ `#383139`, font chữ hiển thị chuẩn nét mượt mà, hỗ trợ tiếng Việt đầy đủ không lỗi dấu. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-02** | Theme Toggle | Kiểm tra chuyển đổi Sáng / Tối (Dark Claymorphism) | 1. Bấm nút chuyển theme trên Header<br>2. Quan sát hiệu ứng chuyển đổi | Nút chuyển theme có bóng nổi 3D; chuyển sang Dark Claymorphism (`#1e1926`), các khối đệm có inner bevels mềm mại, chữ sáng rõ nét. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-03** | Navbar & Navigation | Kiểm tra Header khay nổi và thanh điều hướng di động | 1. Cuộn trang kiểm tra sticky navbar<br>2. Mở cart badge, notification bell, profile menu<br>3. Kiểm tra trên màn hình mobile | Header khay nổi bo cong mềm mại, bóng đổ 3 chiều; menu dropdown mở ra dạng `clay-surface`; thanh mobile bar nổi phía dưới. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-04** | Home Page & Hero | Kiểm tra Hero Banner và các đệm pastel | 1. Xem Hero banner chính<br>2. Xem 3 thẻ tính năng hỗ trợ | Hero banner nổi dạng Đệm Hồng (`clay-cushion-pink`); 3 thẻ dịch vụ hiển thị các màu Mint, Lavender, Warm với viền sáng/tối 3D. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-05** | Catalog & Search | Kiểm tra thanh tìm kiếm rãnh chìm và thẻ trang phục | 1. Nhập tìm kiếm vào ô search<br>2. Bấm chọn các tab danh mục con nhộng<br>3. Hover vào thẻ trang phục | Ô input chìm rãnh (`clay-inset-well`); tab danh mục nén/nhả đàn hồi (`clay-pill`); thẻ sản phẩm dạng `clay-surface` nổi nhẹ khi hover. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-06** | Product Quick Modal | Kiểm tra modal xem nhanh sản phẩm | 1. Bấm nút "Xem nhanh" trên thẻ trang phục | Modal xuất hiện dạng khay nổi lớn (`clay-tray rounded-tray`), ảnh lọt trong rãnh chìm, 2 kệ giá Test vs Fes hiển thị pastel tương phản. | **P1** | ⏳ Chờ test |
+| **TC-CLAY-07** | Product Detail View | Kiểm tra chi tiết sản phẩm và kệ so sánh giá | 1. Truy cập `/products/[id]`<br>2. Xem gallery ảnh & thumbnail tray<br>3. Xem 2 gói Test Nhà vs Fes | Thư viện ảnh dạng rãnh chìm; thumbnail tray dạng khay nổi; bảng giá phân tách rõ ràng; nút "Thuê đồ ngay" dạng pill nổi bật. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-08** | Booking Calendar Engine | Kiểm tra lịch chống trùng lặp và buffer days | 1. Mở xem lịch thuê<br>2. Chọn ngày thuê<br>3. Kiểm tra hiển thị ngày đệm và ngày bận | Khung lịch dạng `clay-tray`, ngày khả dụng dạng đệm mint (`clay-cushion-mint`), ngày đã đặt dạng đệm lavender, ngày đệm buffer dạng warm. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-09** | Cart Drawer | Kiểm tra ngăn kéo giỏ hàng trượt | 1. Bấm icon giỏ hàng trên Header | Drawer trượt vào từ cạnh phải với viền trái bo cong lớn (`rounded-l-tray`), danh sách đồ thuê dạng `clay-surface`, nút thanh toán dạng pill. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-10** | Checkout Page | Kiểm tra trang thanh toán và biểu mẫu | 1. Vào `/checkout`<br>2. Điền thông tin giao hàng<br>3. Xem tóm tắt chi phí | Toàn bộ các box thông tin đặt trong khay nổi `clay-tray`, input chìm rãnh, phân tách chi phí thuê và tiền cọc rõ ràng. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-11** | User Profile & KYC | Kiểm tra trang cá nhân và thẻ CCCD | 1. Truy cập `/profile`<br>2. Kiểm tra thông tin & trạng thái KYC | Thẻ profile dạng cushion nổi, khung upload CCCD dạng rãnh chìm, các tab switcher con nhộng hoạt động mượt mà. | **P1** | ⏳ Chờ test |
+| **TC-CLAY-12** | Booking History & Tracking | Kiểm tra lịch sử đơn thuê và modal unbox | 1. Truy cập `/profile/bookings`<br>2. Xem stepper tiến trình 6 bước<br>3. Mở modal xác nhận đã nhận hàng | Thẻ đơn hàng dạng khay nổi; các hạt tiến trình stepper dạng cushion; modal xác nhận nhận đồ có hướng dẫn ấm áp và vùng upload ảnh chìm rãnh. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-13** | Guest Order Tracking | Kiểm tra trang tra cứu đơn hàng vãng lai | 1. Truy cập `/tracking`<br>2. Nhập mã đơn và SĐT tra cứu | Khay tìm kiếm nổi bật; thẻ kết quả hiển thị thông tin ĐVVC và nút bấm tra cứu trực tiếp dạng pill tactile. | **P1** | ⏳ Chờ test |
+| **TC-CLAY-14** | Admin Dashboard | Kiểm tra bảng điều khiển quản trị | 1. Đăng nhập tài khoản Admin vào `/dashboard`<br>2. Xem 5 thẻ thống kê<br>3. Kiểm tra danh sách kho đồ | 5 thẻ stats hiển thị 5 màu đệm pastel (Lavender, Cool, Warm, Mint, Pink); tab switcher dạng pill; thẻ trang phục nổi khối 3D. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-15** | Floating Chat Widget | Kiểm tra nút chat nổi và khung trò chuyện | 1. Bấm bong bóng chat nổi tròn 3D góc phải<br>2. Xem cửa sổ chat khay nổi<br>3. Gửi tin nhắn và ảnh | Nút chat nổi dạng cầu 3D đàn hồi; cửa sổ chat khay nổi; bong bóng chat người gửi dạng đệm hồng, shop dạng kem ngà; ô nhập chìm rãnh. | **P0** | ⏳ Chờ test |
+| **TC-CLAY-16** | Auth Pages (Login & Register) | Kiểm tra trang đăng nhập và đăng ký | 1. Truy cập `/login` và `/register`<br>2. Kiểm tra input & thanh đo mật khẩu | Khay đăng nhập/đăng ký `clay-tray` giữa màn hình, icon thương hiệu đệm tròn, input rãnh chìm, nút submit con nhộng nổi bật. | **P1** | ⏳ Chờ test |
+| **TC-CLAY-17** | Accessibility & Focus Ring | Kiểm tra phím Tab và vòng viền focus | 1. Dùng phím Tab duyệt qua các phần tử<br>2. Kiểm tra viền focus | Tất cả nút bấm, link, ô input hiển thị viền focus 3px nổi bật (`3px solid var(--focus)`), đảm bảo chuẩn tiếp cận WCAG. | **P1** | ⏳ Chờ test |
+| **TC-CLAY-18** | Responsive Scaling | Kiểm tra độ bo cong góc trên màn hình nhỏ | 1. Thu nhỏ màn hình xuống kích thước mobile (< 640px)<br>2. Kiểm tra độ cong viền các khay | Độ bo cong tự động giảm từ 70px xuống 36px cho khay (`tray`), và từ 38px xuống 26px cho bề mặt (`surface`), giao diện cân đối không bị thô. | **P1** | ⏳ Chờ test |
 
 ---
 
-## 3. CHECKPOINT DỪNG CHỜ PHÊ DUYỆT (MANDATORY STOP)
-Theo quy tắc hệ thống:
-1. Đã hoàn tất việc viết code (Phase 3).
-2. Đã tạo `TEST_PLAN.md` với đầy đủ 15 Test Cases chi tiết (Phase 4).
-3. **⛔ DỪNG LẠI TẠI ĐÂY để bạn duyệt Kế Hoạch Kiểm Thử trước khi tiến hành chạy kiểm thử thực tế.**
-
+## 3. CHECKPOINT BẮT BUỘC (MANDATORY WORKFLOW CHECKPOINT)
+Theo quy định hệ sinh thái:
+1. Giai đoạn lập trình (Phase 3) đã hoàn thành và toàn bộ mã nguồn đã biên dịch thành công qua `npx tsc --noEmit` & `npm run build` (0 lỗi).
+2. Đã thiết lập tài liệu kiểm thử chi tiết `TEST_PLAN.md` (Phase 4).
+3. **⛔ DỪNG LẠI TẠI ĐÂY để xin ý kiến phê duyệt của bạn đối với Kế Hoạch Kiểm Thử trước khi khởi chạy kiểm thử thực tế.**

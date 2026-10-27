@@ -78,10 +78,10 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
   return (
     <>
 
-      {/* Search Bar */}
-      <section className="space-y-3">
+      {/* Search Bar & Filters inside Clay Container */}
+      <section className="space-y-4">
         <div className="relative">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-pink-400">
+          <span className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-base">
             🔍
           </span>
           <input
@@ -90,21 +90,21 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
             placeholder="Tìm kiếm nhân vật, anime, game (ví dụ: Raiden, Frieren, Hu Tao, Kimetsu)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-[#1f1a27] border-2 border-rose-200 dark:border-pink-900/60 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-300/40 shadow-sm font-semibold transition-all"
+            className="w-full pl-11 pr-4 py-3.5 clay-inset-well rounded-full text-xs sm:text-sm text-[var(--dp-color-ink)] placeholder-[var(--dp-color-ink-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--dp-color-accent)] font-medium transition-all"
           />
         </div>
 
         {/* Category Filter Chips & View All Popup Button */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {/* Scrollable chip container with hidden scrollbar */}
           <div className="flex-1 flex items-center gap-2 overflow-x-auto py-1 scrollbar-none">
             {/* Tất cả */}
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition-all shrink-0 ${
+              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-transform cursor-pointer shrink-0 ${
                 selectedCategory === 'all'
-                  ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md shadow-pink-500/25 scale-105'
-                  : 'bg-white dark:bg-[#1f1a27] text-zinc-700 dark:text-zinc-300 border-2 border-rose-200/90 dark:border-pink-900/50 hover:border-pink-400 hover:text-pink-600'
+                  ? 'clay-pill-primary scale-105'
+                  : 'clay-pill-secondary hover:scale-105'
               }`}
             >
               🌸 Tất cả
@@ -115,10 +115,10 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
               <button
                 key={series}
                 onClick={() => setSelectedCategory(series)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition-all shrink-0 ${
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-transform cursor-pointer shrink-0 ${
                   selectedCategory === series
-                    ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md shadow-pink-500/25 scale-105'
-                    : 'bg-white dark:bg-[#1f1a27] text-zinc-700 dark:text-zinc-300 border-2 border-rose-200/90 dark:border-pink-900/50 hover:border-pink-400 hover:text-pink-600'
+                    ? 'clay-pill-primary scale-105'
+                    : 'clay-pill-secondary hover:scale-105'
                 }`}
               >
                 🔥 {series}
@@ -132,7 +132,7 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
             {isSelectedOutOfTop && (
               <button
                 onClick={() => setSelectedCategory(selectedCategory)}
-                className="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md shadow-pink-500/25 scale-105 shrink-0"
+                className="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap clay-pill-primary scale-105 shrink-0"
               >
                 ✨ {selectedCategory}
               </button>
@@ -145,11 +145,11 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
               setModalSearch('')
               setIsCategoryModalOpen(true)
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black whitespace-nowrap shrink-0 bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 border-2 border-dashed border-pink-300 dark:border-pink-700/60 hover:bg-pink-100 hover:scale-105 transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 clay-pill-secondary hover:scale-105 transition-transform cursor-pointer"
             title="Xem tất cả danh mục"
           >
             <span>📂 Danh mục</span>
-            <span className="bg-pink-200/80 dark:bg-pink-900/80 px-1.5 py-0.2 rounded-full text-[10px]">
+            <span className="clay-cushion-pink px-2 py-0.5 rounded-full text-[10px] font-black">
               {seriesList.length}
             </span>
           </button>
@@ -159,38 +159,38 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
       {/* Category Modal / Popup */}
       {isCategoryModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
           onClick={() => setIsCategoryModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg bg-white dark:bg-[#1f1a24] rounded-3xl border-2 border-rose-200 dark:border-pink-900/80 shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200"
+            className="w-full max-w-lg clay-tray overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-rose-100 dark:border-pink-900/40 flex items-center justify-between bg-gradient-to-r from-pink-50/60 to-purple-50/60 dark:from-pink-950/20 dark:to-purple-950/20">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🌸</span>
+            <div className="p-5 border-b border-white/60 dark:border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="text-2xl">🌸</span>
                 <div>
-                  <h3 className="font-serif font-black text-base sm:text-lg text-zinc-900 dark:text-zinc-100">
+                  <h3 className="font-bold text-base sm:text-lg text-[var(--dp-color-ink)]">
                     Chọn Danh Mục / Series
                   </h3>
-                  <p className="text-[11px] text-zinc-500 font-semibold">
+                  <p className="text-[11px] text-[var(--dp-color-ink-secondary)] font-medium">
                     Tổng cộng {seriesList.length} bộ anime, game có sẵn
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-rose-100/70 dark:bg-pink-950 text-zinc-600 dark:text-zinc-300 hover:bg-rose-200 flex items-center justify-center font-black transition-colors"
+                className="w-8 h-8 rounded-full clay-pill-secondary flex items-center justify-center font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             {/* Quick Filter Search in Modal */}
-            <div className="p-4 border-b border-rose-100 dark:border-pink-900/40 bg-zinc-50/50 dark:bg-zinc-900/30">
+            <div className="p-4 border-b border-white/60 dark:border-white/10 bg-black/5 dark:bg-white/5">
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-pink-400 text-xs">
+                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--dp-color-accent)] text-xs">
                   🔍
                 </span>
                 <input
@@ -198,7 +198,7 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
                   placeholder="Tìm tên series anime / game..."
                   value={modalSearch}
                   onChange={(e) => setModalSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-white dark:bg-[#141118] border border-rose-200 dark:border-pink-900/60 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-pink-500 font-semibold"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-full clay-inset-well text-xs text-[var(--dp-color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--dp-color-accent)] font-medium"
                 />
               </div>
             </div>
@@ -212,35 +212,35 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
                     setSelectedCategory('all')
                     setIsCategoryModalOpen(false)
                   }}
-                  className={`w-full text-left p-3 rounded-2xl flex items-center justify-between border-2 transition-all ${
+                  className={`w-full text-left p-3.5 rounded-2xl flex items-center justify-between transition-all cursor-pointer ${
                     selectedCategory === 'all'
-                      ? 'border-pink-500 bg-pink-50 dark:bg-pink-950/40 shadow-xs'
-                      : 'border-rose-100 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 hover:border-pink-300'
+                      ? 'clay-pill-primary shadow-sm'
+                      : 'clay-surface hover:scale-[1.01]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-base">🌸</span>
-                    <span className="text-xs sm:text-sm font-black text-zinc-800 dark:text-zinc-200">
+                    <span className="text-xs sm:text-sm font-bold text-[var(--dp-color-ink)]">
                       Tất cả trang phục
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-pink-500">
+                  <span className="text-xs font-bold text-[var(--dp-color-accent)]">
                     {costumes.length} bộ
                   </span>
                 </button>
               </div>
 
               {/* Grid of Series */}
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold text-[var(--dp-color-ink-secondary)] uppercase tracking-wider">
                   Danh sách Series ({modalFilteredSeries.length})
                 </p>
                 {modalFilteredSeries.length === 0 ? (
-                  <div className="text-center py-6 text-xs text-zinc-400 font-medium">
+                  <div className="text-center py-6 text-xs text-[var(--dp-color-ink-secondary)] font-medium">
                     Không tìm thấy series nào phù hợp với &quot;{modalSearch}&quot;
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {modalFilteredSeries.map((series) => {
                       const isSelected = selectedCategory === series
                       const isHot = hotSeries.includes(series)
@@ -252,25 +252,25 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
                             setSelectedCategory(series)
                             setIsCategoryModalOpen(false)
                           }}
-                          className={`p-2.5 rounded-xl text-left border transition-all flex items-center justify-between group ${
+                          className={`p-3 rounded-2xl text-left transition-all flex items-center justify-between group cursor-pointer ${
                             isSelected
-                              ? 'border-pink-500 bg-gradient-to-r from-pink-500/10 to-purple-500/10 dark:bg-pink-950/40 font-black shadow-xs'
-                              : 'border-rose-100 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/40 hover:border-pink-300 hover:bg-pink-50/50 dark:hover:bg-zinc-800/50 font-semibold'
+                              ? 'clay-pill-primary shadow-sm'
+                              : 'clay-surface hover:scale-[1.01]'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 min-w-0 pr-2">
                             <span className="text-xs shrink-0">
                               {isHot ? '🔥' : '✨'}
                             </span>
-                            <span className="text-xs text-zinc-800 dark:text-zinc-200 truncate group-hover:text-pink-600 transition-colors">
+                            <span className="text-xs text-[var(--dp-color-ink)] truncate font-semibold">
                               {series}
                             </span>
                           </div>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold shrink-0 ${
+                            className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
                               isSelected
-                                ? 'bg-pink-500 text-white'
-                                : 'bg-rose-100/60 dark:bg-zinc-800 text-zinc-500 group-hover:text-pink-500'
+                                ? 'bg-black/20 text-[var(--dp-color-ink)]'
+                                : 'clay-inset-well text-[var(--dp-color-ink-secondary)]'
                             }`}
                           >
                             {count}
@@ -284,10 +284,10 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3 border-t border-rose-100 dark:border-pink-900/40 flex justify-end bg-zinc-50/50 dark:bg-zinc-900/30">
+            <div className="p-4 border-t border-white/60 dark:border-white/10 flex justify-end">
               <button
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-black bg-pink-500 hover:bg-pink-600 text-white shadow-md shadow-pink-500/20 transition-all"
+                className="px-5 py-2 clay-pill-primary text-xs font-bold cursor-pointer"
               >
                 Đóng
               </button>
@@ -297,26 +297,26 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
       )}
 
       {/* Product Grid */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-lg sm:text-xl font-black text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--dp-color-ink)]">
             Trang phục sẵn sàng thuê ({filtered.length})
           </h2>
-          <span className="text-xs text-zinc-500 font-semibold">Bấm để chọn ngày & xem giá</span>
+          <span className="text-xs text-[var(--dp-color-ink-secondary)] font-medium">Bấm để chọn ngày & xem giá</span>
         </div>
 
         {filtered.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded border-2 border-zinc-200 dark:border-zinc-800">
+          <div className="text-center py-16 clay-surface p-6">
             <span className="text-4xl block mb-2">🔍</span>
-            <p className="text-sm font-black text-zinc-700 dark:text-zinc-300">
+            <p className="text-sm font-bold text-[var(--dp-color-ink)]">
               Không tìm thấy trang phục phù hợp
             </p>
-            <p className="text-xs text-zinc-500 mt-1 font-semibold">
+            <p className="text-xs text-[var(--dp-color-ink-secondary)] mt-1 font-medium">
               Hãy thử tìm kiếm với từ khóa khác hoặc xóa bộ lọc series.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-6">
             {filtered.map((costume) => (
               <ProductCard key={costume.id} costume={costume} onSelect={selectCostume} />
             ))}

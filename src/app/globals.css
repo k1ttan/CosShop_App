@@ -3,56 +3,359 @@
 @tailwind utilities;
 
 :root {
-  --background: #fff5f7;
-  --foreground: #2d1822;
-  --card-bg: #ffffff;
-  --card-border: #fed7e2;
-  --accent-pink: #f43f5e;
-  --accent-soft: #fce7f3;
+  /* Claymorphism Authoritative Color Tokens (Light Mode) */
+  --dp-color-ground: #f1f2fa;
+  --dp-color-ink: #383139;
+  --dp-color-ink-secondary: #48404b;
+  --dp-color-accent: #f6a3ca;
+  --dp-color-surface-support: #c0efdc;
+  --dp-color-surface-compare: #ded0f9;
+  --dp-color-surface-warm: #f9e7a8;
+  --dp-color-surface-cool: #c5e5fb;
+  --dp-color-surface: #fffdf7;
+
+  /* App Mappings */
+  --background: var(--dp-color-ground);
+  --foreground: var(--dp-color-ink);
+  --card-bg: var(--dp-color-surface);
+  --card-border: rgba(246, 163, 202, 0.35);
+  --accent-pink: var(--dp-color-accent);
+  --accent-soft: var(--dp-color-surface-compare);
+
+  /* Typography */
+  --dp-typography-face: "Instrument Sans", "Be Vietnam Pro", sans-serif;
+  --dp-typography-body: 16px;
+  --dp-typography-small: 15px;
+  --dp-typography-metadata: 13px;
+  --dp-typography-caption: 12px;
+  --dp-typography-reading-leading: 1.55;
+  --dp-typography-emphasis: 700;
+
+  /* Spacing */
+  --dp-spacing-gap: 24px;
+  --dp-spacing-gap-compact: 20px;
+  --dp-spacing-paragraph-gap: 18px;
+
+  /* Responsive Radii */
+  --dp-radius-surface: 38px;
+  --dp-radius-tray: 70px;
+  --dp-radius-control: 999px;
+  --dp-radius-disclosure: 25px;
+  --dp-border-focus-width: 3px;
+  --dp-motion-interaction: 180ms;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --dp-radius-tray: 36px;
+    --dp-radius-surface: 26px;
+    --dp-spacing-gap: 16px;
+    --dp-spacing-gap-compact: 14px;
+  }
 }
 
 .dark {
-  --background: #141118;
-  --foreground: #fdf2f8;
-  --card-bg: #1f1a24;
-  --card-border: #382c40;
-  --accent-pink: #fb7185;
+  /* Claymorphism Dark Mode Tokens */
+  --dp-color-ground: #120e17;
+  --dp-color-ink: #f5eef4;
+  --dp-color-ink-secondary: #c8bed0;
+  --dp-color-accent: #ec4899;
+  --dp-color-surface-support: #134e4a;
+  --dp-color-surface-compare: #3b2d54;
+  --dp-color-surface-warm: #574116;
+  --dp-color-surface-cool: #1e3a5f;
+  --dp-color-surface: #1e1926;
+
+  --background: var(--dp-color-ground);
+  --foreground: var(--dp-color-ink);
+  --card-bg: var(--dp-color-surface);
+  --card-border: rgba(236, 72, 153, 0.25);
+  --accent-pink: var(--dp-color-accent);
   --accent-soft: #2e1d2c;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-vietnamese-sans), sans-serif;
+  color: var(--dp-color-ink);
+  background-color: var(--dp-color-ground);
+  font-family: var(--font-instrument-sans), var(--font-vietnamese-sans), sans-serif;
+  line-height: var(--dp-typography-reading-leading);
 }
 
+/* Claymorphism Surface & Shadow Engine */
+@layer components {
+  /* 1. Large Shared Tray */
+  .clay-tray {
+    background-color: var(--dp-color-surface);
+    border-radius: var(--dp-radius-tray);
+    box-shadow: 
+      0 20px 40px -15px rgba(60, 40, 70, 0.08),
+      0 10px 20px -8px rgba(60, 40, 70, 0.05),
+      inset 2px 3px 6px rgba(255, 255, 255, 0.95),
+      inset -3px -4px 8px rgba(180, 160, 190, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+  .dark .clay-tray {
+    background-color: var(--dp-color-surface);
+    box-shadow: 
+      0 20px 45px -10px rgba(0, 0, 0, 0.6),
+      inset 1px 2px 4px rgba(255, 255, 255, 0.1),
+      inset -3px -4px 8px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* 2. Surface Cushion (Cards, Panels) */
+  .clay-surface {
+    background-color: var(--dp-color-surface);
+    border-radius: var(--dp-radius-surface);
+    box-shadow: 
+      0 14px 28px -10px rgba(80, 50, 90, 0.1),
+      inset 2px 2px 5px rgba(255, 255, 255, 0.9),
+      inset -2px -3px 6px rgba(170, 150, 180, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    transition: transform var(--dp-motion-interaction) ease, box-shadow var(--dp-motion-interaction) ease;
+  }
+  .dark .clay-surface {
+    background-color: #211b29;
+    box-shadow: 
+      0 14px 30px -8px rgba(0, 0, 0, 0.55),
+      inset 1px 2px 3px rgba(255, 255, 255, 0.08),
+      inset -2px -3px 6px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .clay-surface-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+      0 18px 34px -8px rgba(80, 50, 90, 0.14),
+      inset 2px 2px 5px rgba(255, 255, 255, 0.95),
+      inset -2px -3px 6px rgba(170, 150, 180, 0.18);
+  }
+  .dark .clay-surface-interactive:hover {
+    box-shadow: 
+      0 18px 36px -6px rgba(0, 0, 0, 0.65),
+      inset 1px 2px 3px rgba(255, 255, 255, 0.12),
+      inset -2px -3px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 3. Pill Controls & Buttons */
+  .clay-pill-primary {
+    background-color: var(--dp-color-accent);
+    color: #383139;
+    font-weight: 700;
+    border-radius: var(--dp-radius-control);
+    box-shadow: 
+      0 8px 18px -4px rgba(246, 163, 202, 0.55),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.8),
+      inset -2px -2px 5px rgba(190, 90, 140, 0.25);
+    transition: transform var(--dp-motion-interaction) ease, box-shadow var(--dp-motion-interaction) ease;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .clay-pill-primary:hover {
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 
+      0 12px 24px -4px rgba(246, 163, 202, 0.65),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.9),
+      inset -2px -2px 5px rgba(190, 90, 140, 0.3);
+  }
+  .clay-pill-primary:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 
+      0 3px 8px -2px rgba(246, 163, 202, 0.4),
+      inset 3px 3px 6px rgba(170, 70, 120, 0.3),
+      inset -1px -1px 3px rgba(255, 255, 255, 0.6);
+  }
+  .dark .clay-pill-primary {
+    background-color: #ec4899;
+    color: #ffffff;
+    box-shadow: 
+      0 8px 18px -4px rgba(236, 72, 153, 0.5),
+      inset 1px 1px 3px rgba(255, 255, 255, 0.4),
+      inset -2px -2px 5px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .clay-pill-secondary {
+    background-color: var(--dp-color-surface);
+    color: var(--dp-color-ink);
+    font-weight: 700;
+    border-radius: var(--dp-radius-control);
+    box-shadow: 
+      0 6px 14px -3px rgba(60, 40, 70, 0.08),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.95),
+      inset -2px -2px 4px rgba(170, 150, 180, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: transform var(--dp-motion-interaction) ease, box-shadow var(--dp-motion-interaction) ease;
+  }
+  .clay-pill-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+      0 10px 18px -3px rgba(60, 40, 70, 0.12),
+      inset 2px 2px 4px rgba(255, 255, 255, 1),
+      inset -2px -2px 4px rgba(170, 150, 180, 0.2);
+  }
+  .clay-pill-secondary:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 
+      0 2px 6px -2px rgba(60, 40, 70, 0.1),
+      inset 2px 2px 5px rgba(160, 140, 170, 0.25);
+  }
+  .dark .clay-pill-secondary {
+    background-color: #2a2233;
+    color: #f5eef4;
+    box-shadow: 
+      0 6px 14px -3px rgba(0, 0, 0, 0.5),
+      inset 1px 1px 2px rgba(255, 255, 255, 0.1),
+      inset -2px -2px 4px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* 4. Inset Well for Images & Input Controls */
+  .clay-inset-well {
+    border-radius: var(--dp-radius-disclosure);
+    background-color: rgba(226, 222, 236, 0.35);
+    box-shadow: 
+      inset 3px 3px 6px rgba(100, 80, 110, 0.12),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(180, 160, 190, 0.2);
+  }
+  .dark .clay-inset-well {
+    background-color: rgba(16, 12, 22, 0.6);
+    box-shadow: 
+      inset 3px 3px 7px rgba(0, 0, 0, 0.65),
+      inset -1px -1px 4px rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* 5. Molded Pastel Cushions */
+  .clay-cushion-pink {
+    background-color: #f6a3ca;
+    color: #383139;
+    border-radius: var(--dp-radius-surface);
+    box-shadow: 
+      0 12px 24px -6px rgba(246, 163, 202, 0.45),
+      inset 2px 3px 5px rgba(255, 255, 255, 0.85),
+      inset -3px -3px 6px rgba(190, 90, 140, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+  }
+  .dark .clay-cushion-pink {
+    background-color: #651838;
+    color: #fce7f3;
+    box-shadow: 
+      0 12px 24px -6px rgba(0, 0, 0, 0.5),
+      inset 1px 2px 3px rgba(255, 255, 255, 0.15),
+      inset -2px -2px 5px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(246, 163, 202, 0.2);
+  }
+
+  .clay-cushion-mint {
+    background-color: #c0efdc;
+    color: #1a4332;
+    border-radius: var(--dp-radius-surface);
+    box-shadow: 
+      0 10px 22px -6px rgba(192, 239, 220, 0.5),
+      inset 2px 3px 5px rgba(255, 255, 255, 0.9),
+      inset -3px -3px 6px rgba(120, 190, 160, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .dark .clay-cushion-mint {
+    background-color: #113c2f;
+    color: #a7f3d0;
+    box-shadow: 
+      0 10px 22px -6px rgba(0, 0, 0, 0.5),
+      inset 1px 2px 3px rgba(255, 255, 255, 0.12),
+      inset -2px -2px 5px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(192, 239, 220, 0.2);
+  }
+
+  .clay-cushion-lavender {
+    background-color: #ded0f9;
+    color: #382c4f;
+    border-radius: var(--dp-radius-surface);
+    box-shadow: 
+      0 10px 22px -6px rgba(222, 208, 249, 0.5),
+      inset 2px 3px 5px rgba(255, 255, 255, 0.9),
+      inset -3px -3px 6px rgba(160, 140, 210, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .dark .clay-cushion-lavender {
+    background-color: #2b1f42;
+    color: #e9d5ff;
+    box-shadow: 
+      0 10px 22px -6px rgba(0, 0, 0, 0.5),
+      inset 1px 2px 3px rgba(255, 255, 255, 0.12),
+      inset -2px -2px 5px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(222, 208, 249, 0.2);
+  }
+
+  .clay-cushion-warm {
+    background-color: #f9e7a8;
+    color: #4a3c10;
+    border-radius: var(--dp-radius-surface);
+    box-shadow: 
+      0 10px 22px -6px rgba(249, 231, 168, 0.5),
+      inset 2px 3px 5px rgba(255, 255, 255, 0.9),
+      inset -3px -3px 6px rgba(210, 180, 100, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .dark .clay-cushion-warm {
+    background-color: #453410;
+    color: #fef08a;
+    box-shadow: 
+      0 10px 22px -6px rgba(0, 0, 0, 0.5),
+      inset 1px 2px 3px rgba(255, 255, 255, 0.12),
+      inset -2px -2px 5px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(249, 231, 168, 0.2);
+  }
+
+  .clay-cushion-cool {
+    background-color: #c5e5fb;
+    color: #17374f;
+    border-radius: var(--dp-radius-surface);
+    box-shadow: 
+      0 10px 22px -6px rgba(197, 229, 251, 0.5),
+      inset 2px 3px 5px rgba(255, 255, 255, 0.9),
+      inset -3px -3px 6px rgba(130, 180, 220, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .dark .clay-cushion-cool {
+    background-color: #142e47;
+    color: #bae6fd;
+    box-shadow: 
+      0 10px 22px -6px rgba(0, 0, 0, 0.5),
+      inset 1px 2px 3px rgba(255, 255, 255, 0.12),
+      inset -2px -2px 5px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(197, 229, 251, 0.2);
+  }
+}
+
+/* Accessibility & Utilities */
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
-  /* Hide scrollbar for Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar,
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
-  /* Hide scrollbar for IE, Edge and Firefox */
   .no-scrollbar,
   .scrollbar-none {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
-  /* Custom stylish scrollbar for modals & popups matching Sakura / Dark mode */
+  /* Custom stylish scrollbar */
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #f472b6;
+    background: #f6a3ca;
     border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: #ec4899;
@@ -65,13 +368,31 @@ body {
     background: #be185d;
   }
 
-  /* Firefox scrollbar styling */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #f472b6 transparent;
+    scrollbar-color: #f6a3ca transparent;
   }
   .dark * {
     scrollbar-color: #831843 transparent;
   }
 }
 
+/* Visible Keyboard Focus */
+:focus-visible {
+  outline: var(--dp-border-focus-width) solid #f6a3ca;
+  outline-offset: 2px;
+}
+.dark :focus-visible {
+  outline-color: #ec4899;
+}
+
+/* Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    transform: none !important;
+  }
+}

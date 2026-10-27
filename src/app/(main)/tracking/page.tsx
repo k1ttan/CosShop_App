@@ -173,39 +173,37 @@ function TrackingContent() {
   const costumeImg = booking?.costume?.image_urls?.[0] || '/placeholder.png'
 
   return (
-    <div className="min-h-screen bg-rose-50/30 dark:bg-[#141118] text-zinc-900 dark:text-zinc-100 py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-ground text-ink py-10 px-4 sm:px-6">
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Navigation */}
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-black text-zinc-500 hover:text-pink-600 dark:hover:text-pink-400 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-black text-ink-secondary hover:text-accent transition-colors"
           >
             <span>← Quay lại Trang Chủ</span>
           </Link>
 
           <Link
             href="/profile/bookings"
-            className="text-xs font-black text-rose-600 dark:text-pink-400 hover:underline flex items-center gap-1"
+            className="clay-pill-secondary px-3.5 py-1.5 text-xs font-black text-accent flex items-center gap-1"
           >
             <span>📦 Xem đơn của tôi</span>
           </Link>
         </div>
 
         {/* Lookup Card */}
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#1a1522] border-2 border-rose-200/80 dark:border-pink-950/80 shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-pink-400/10 to-purple-500/10 rounded-full blur-2xl pointer-events-none" />
-
+        <div className="p-6 sm:p-8 rounded-tray clay-tray space-y-5 relative overflow-hidden">
           <div className="relative space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 dark:bg-pink-950 text-rose-700 dark:text-pink-300 text-[11px] font-black uppercase tracking-wider">
+            <div className="clay-cushion-pink inline-flex items-center gap-1.5 px-3 py-1 rounded-pill text-[11px] font-black uppercase tracking-wider text-ink">
               <span>🔍 Tra Cứu Trực Tuyến</span>
             </div>
 
             <div>
-              <h1 className="font-serif font-black text-2xl text-zinc-900 dark:text-zinc-100">
+              <h1 className="font-serif font-black text-2xl text-ink">
                 Tra Cứu Tình Trạng Đơn Hàng
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-semibold">
+              <p className="text-xs text-ink-secondary mt-1 font-medium">
                 Dành cho cả khách vãng lai và thành viên. Nhập mã đơn hàng và số điện thoại để xem hành trình vận chuyển thời gian thực.
               </p>
             </div>
@@ -213,9 +211,9 @@ function TrackingContent() {
             {/* Form */}
             <form onSubmit={handleLookup} className="space-y-3 pt-2">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-zinc-700 dark:text-zinc-300">
-                    Mã đơn hàng <span className="text-red-500">*</span>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-black text-ink">
+                    Mã đơn hàng <span className="text-pink-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -223,13 +221,13 @@ function TrackingContent() {
                     value={bookingCode}
                     onChange={(e) => setBookingCode(e.target.value)}
                     placeholder="Ví dụ: A1B2C3D4 hoặc d7f6..."
-                    className="w-full p-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono font-bold text-xs focus:ring-2 focus:ring-pink-500 outline-none"
+                    className="w-full p-3 clay-inset-well rounded-control text-ink font-mono font-bold text-xs outline-none focus:ring-2 focus:ring-[var(--focus)]"
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-zinc-700 dark:text-zinc-300">
-                    Số điện thoại đặt đơn <span className="text-red-500">*</span>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-black text-ink">
+                    Số điện thoại đặt đơn <span className="text-pink-500">*</span>
                   </label>
                   <input
                     type="tel"
@@ -237,13 +235,13 @@ function TrackingContent() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="0912 345 678"
-                    className="w-full p-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold text-xs focus:ring-2 focus:ring-pink-500 outline-none"
+                    className="w-full p-3 clay-inset-well rounded-control text-ink font-bold text-xs outline-none focus:ring-2 focus:ring-[var(--focus)]"
                   />
                 </div>
               </div>
 
               {errorMessage && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-bold">
+                <div className="p-3.5 rounded-control clay-cushion-pink text-ink text-xs font-black">
                   ⚠ {errorMessage}
                 </div>
               )}
@@ -251,7 +249,7 @@ function TrackingContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-black text-xs uppercase tracking-wider shadow-md hover:scale-101 transition-all disabled:opacity-50"
+                className="w-full py-3.5 clay-pill-primary font-black text-xs uppercase tracking-wider disabled:opacity-50 mt-2"
               >
                 {loading ? 'Đang tra cứu...' : 'Tra Cứu Tiến Trình Đơn Hàng 🔍'}
               </button>
@@ -261,27 +259,27 @@ function TrackingContent() {
 
         {/* Search Result */}
         {searched && booking && (
-          <div className="bg-white dark:bg-[#1a1522] border-2 border-rose-200/80 dark:border-pink-950/80 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5 animate-in fade-in duration-200">
+          <div className="clay-tray rounded-tray p-6 sm:p-8 space-y-6 animate-in fade-in duration-200">
             {/* Header info */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 dark:border-pink-950/60 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-mono font-black text-purple-600 dark:text-purple-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+              <div className="flex items-center gap-2.5">
+                <span className="text-sm font-mono font-black text-accent">
                   #{booking.id.slice(0, 8).toUpperCase()}
                 </span>
                 {booking.rental_type && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                  <span className="clay-cushion-lavender px-2.5 py-0.5 rounded-pill text-[10px] font-black uppercase text-ink">
                     {booking.rental_type === 'test' ? '🏠 Gói Test Nhà' : '🎪 Gói Đi Fes/Shoot'}
                   </span>
                 )}
               </div>
-              <div className="text-[11px] text-zinc-400 font-semibold">
-                Khách: <strong className="text-zinc-700 dark:text-zinc-300">{booking.profile?.full_name}</strong>
+              <div className="text-[11px] text-ink-secondary font-semibold">
+                Khách: <strong className="text-ink font-black">{booking.profile?.full_name}</strong>
               </div>
             </div>
 
             {/* Costume Summary & Price */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="relative w-20 h-24 rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 flex-shrink-0 border border-rose-200 dark:border-pink-900/60">
+              <div className="relative w-20 h-24 rounded-control overflow-hidden clay-inset-well flex-shrink-0">
                 <Image
                   src={costumeImg}
                   alt={booking.costume?.name || 'Costume'}
@@ -292,26 +290,26 @@ function TrackingContent() {
               </div>
 
               <div className="flex-1 min-w-0 space-y-1">
-                <div className="text-[11px] font-bold text-pink-600 dark:text-pink-400">
+                <div className="text-[11px] font-bold text-accent">
                   {booking.costume?.series}
                 </div>
-                <h3 className="font-serif font-black text-base text-zinc-900 dark:text-zinc-100 truncate">
+                <h3 className="font-serif font-black text-base text-ink truncate">
                   {booking.costume?.character}
                 </h3>
-                <div className="text-xs text-zinc-500 font-medium">
-                  Lịch thuê: <span className="font-bold text-zinc-800 dark:text-zinc-200">{booking.start_date}</span> ➔{' '}
-                  <span className="font-bold text-zinc-800 dark:text-zinc-200">{booking.end_date}</span>
+                <div className="text-xs text-ink-secondary font-medium">
+                  Lịch thuê: <span className="font-bold text-ink">{booking.start_date}</span> ➔{' '}
+                  <span className="font-bold text-ink">{booking.end_date}</span>
                 </div>
               </div>
 
-              <div className="sm:text-right bg-rose-50/70 dark:bg-pink-950/30 p-3 rounded-2xl border border-rose-100 dark:border-pink-900/40">
-                <div className="text-xs text-zinc-500">
+              <div className="sm:text-right clay-cushion-warm p-3.5 rounded-control text-ink">
+                <div className="text-xs">
                   Tiền thuê: <span className="font-bold">{formatVND(booking.total_rent_fee)}</span>
                 </div>
-                <div className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">
+                <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                   Cọc: {formatVND(booking.deposit_fee)}
                 </div>
-                <div className="text-xs font-black text-purple-600 dark:text-purple-400 mt-0.5">
+                <div className="text-xs font-black text-accent mt-0.5">
                   Tổng thanh toán: {formatVND(booking.total_amount)}
                 </div>
               </div>
@@ -319,16 +317,16 @@ function TrackingContent() {
 
             {/* 🚚 DELIVERY & CARRIER CARD */}
             {booking.status === 'shipping' && (
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-sky-50 via-blue-50/50 to-indigo-50/30 dark:from-sky-950/40 dark:via-blue-950/30 dark:to-indigo-950/20 border-2 border-sky-200 dark:border-sky-800 shadow-sm space-y-3">
+              <div className="p-4 sm:p-5 rounded-control clay-cushion-cool text-ink space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <span className="text-2xl animate-bounce">🚚</span>
                     <div>
-                      <span className="text-xs font-black text-sky-800 dark:text-sky-300 uppercase tracking-wider block">
+                      <span className="text-xs font-black uppercase tracking-wider block">
                         Đang Được Giao Qua Bên Thứ 3
                       </span>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
-                        Đơn vị vận chuyển: <strong className="text-zinc-900 dark:text-zinc-100">{booking.carrier_name || 'Đơn vị vận chuyển'}</strong>
+                      <p className="text-[11px] text-ink-secondary">
+                        Đơn vị vận chuyển: <strong className="text-ink">{booking.carrier_name || 'Đơn vị vận chuyển'}</strong>
                       </p>
                     </div>
                   </div>
@@ -338,7 +336,7 @@ function TrackingContent() {
                       href={booking.tracking_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-black transition-colors shadow-xs"
+                      className="clay-pill-primary px-3.5 py-1.5 text-xs font-black"
                     >
                       <span>Tra cứu trực tiếp trên ĐVVC ↗</span>
                     </a>
@@ -346,17 +344,17 @@ function TrackingContent() {
                 </div>
 
                 {booking.tracking_number && (
-                  <div className="flex items-center justify-between bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-sky-100 dark:border-sky-900 text-xs">
-                    <span className="text-zinc-500 font-semibold">Mã vận đơn:</span>
-                    <span className="font-mono font-black text-sky-600 dark:text-sky-400 text-sm tracking-wider">
+                  <div className="flex items-center justify-between clay-surface p-3 rounded-control text-xs">
+                    <span className="text-ink-secondary font-semibold">Mã vận đơn:</span>
+                    <span className="font-mono font-black text-accent text-sm tracking-wider">
                       {booking.tracking_number}
                     </span>
                   </div>
                 )}
 
                 {/* Confirm receive button */}
-                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-sky-200/60 dark:border-sky-900/60">
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[var(--border)]">
+                  <p className="text-[11px] text-ink-secondary">
                     📦 Shipper đã giao đồ cho bạn? Bấm nút để xác nhận nhận hàng:
                   </p>
                   <button
@@ -367,7 +365,7 @@ function TrackingContent() {
                       setProofNote('')
                       setProofError(null)
                     }}
-                    className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white text-xs font-black shadow-md hover:scale-102 transition-transform flex items-center justify-center gap-1.5"
+                    className="w-full sm:w-auto px-4 py-2 clay-pill-primary text-xs font-black flex items-center justify-center gap-1.5"
                   >
                     <span>📸 Xác Nhận Đã Nhận Đồ</span>
                   </button>
@@ -377,17 +375,17 @@ function TrackingContent() {
 
             {/* Proof images preview if already received */}
             {booking.received_images && booking.received_images.length > 0 && (
-              <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800 text-xs space-y-2">
+              <div className="p-4 clay-cushion-mint rounded-control text-xs space-y-2 text-ink">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+                  <div className="flex items-center gap-1.5 font-bold">
                     <span>✅ Đã xác nhận nhận đồ</span>
                     {booking.received_at && (
-                      <span className="text-[10px] text-zinc-500 font-normal">
+                      <span className="text-[10px] text-ink-secondary font-normal">
                         ({new Date(booking.received_at).toLocaleString('vi-VN')})
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">
+                  <span className="text-[11px] font-black">
                     {booking.received_images.length} ảnh kiểm tra
                   </span>
                 </div>
@@ -399,7 +397,7 @@ function TrackingContent() {
                       href={img}
                       target="_blank"
                       rel="noreferrer"
-                      className="relative w-16 h-20 rounded-xl overflow-hidden border border-emerald-200 dark:border-emerald-700 flex-shrink-0 group"
+                      className="relative w-16 h-20 rounded-control overflow-hidden clay-surface flex-shrink-0 group"
                     >
                       <img src={img} alt={`Proof ${i}`} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[9px] font-bold">
@@ -421,19 +419,19 @@ function TrackingContent() {
                   return (
                     <div
                       key={step.key}
-                      className={`p-2 rounded-xl transition-all ${
+                      className={`p-2.5 rounded-control transition-all ${
                         isCurrent
-                          ? 'bg-pink-100/80 dark:bg-pink-950/80 border-2 border-pink-500 text-pink-700 dark:text-pink-300 shadow-sm'
+                          ? 'clay-cushion-pink text-ink font-black'
                           : isDone
-                          ? 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700'
-                          : 'opacity-40 text-zinc-400'
+                          ? 'clay-surface text-ink font-bold'
+                          : 'clay-inset-well opacity-50 text-ink-secondary'
                       }`}
                     >
                       <div className="text-base mb-0.5">
                         {isDone ? (idx === 5 ? '💖' : '✅') : '⚪'}
                       </div>
                       <div className="text-[11px] font-black truncate">{step.title}</div>
-                      <div className="text-[9px] text-zinc-400 font-medium hidden sm:block truncate">
+                      <div className="text-[9px] text-ink-secondary font-medium hidden sm:block truncate">
                         {step.desc}
                       </div>
                     </div>
@@ -443,8 +441,8 @@ function TrackingContent() {
             </div>
 
             {/* 💬 NÚT HỎI SHOP VỀ ĐƠN HÀNG */}
-            <div className="pt-3 border-t border-rose-100 dark:border-pink-950/40 flex items-center justify-between text-xs">
-              <span className="text-[11px] text-zinc-400 font-semibold">
+            <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
+              <span className="text-[11px] text-ink-secondary font-semibold">
                 Mã đơn: #{booking.id.slice(0, 8).toUpperCase()}
               </span>
               <button
@@ -460,7 +458,7 @@ function TrackingContent() {
                     status: booking.status,
                   })
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 dark:bg-pink-950/50 dark:hover:bg-pink-900/60 text-pink-600 dark:text-pink-400 font-bold transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 clay-pill-secondary text-accent font-black transition-all"
               >
                 <span>💬</span>
                 <span>Trò chuyện cùng shop về đơn này</span>
@@ -477,45 +475,45 @@ function TrackingContent() {
           onClick={() => setShowProofModal(false)}
         >
           <div
-            className="w-full max-w-lg bg-white dark:bg-[#1a1522] border-2 border-rose-200 dark:border-pink-900 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+            className="w-full max-w-lg clay-tray rounded-tray overflow-hidden animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-4 border-b border-rose-100 dark:border-pink-950/60 bg-rose-50/70 dark:bg-pink-950/40">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">📦</span>
+            <div className="flex items-center justify-between p-5 border-b border-[var(--border)] clay-surface">
+              <div className="flex items-center gap-3">
+                <span className="text-3xl">📦</span>
                 <div>
-                  <h3 className="font-serif font-black text-base text-zinc-900 dark:text-zinc-100">
+                  <h3 className="font-serif font-black text-base text-ink">
                     Xác Nhận Đã Nhận Hàng
                   </h3>
-                  <p className="text-[11px] text-zinc-500 font-bold">
+                  <p className="text-[11px] text-ink-secondary font-bold">
                     Đơn: #{booking.id.slice(0, 8).toUpperCase()} • SĐT: {phone}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowProofModal(false)}
-                className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center justify-center font-bold text-sm"
+                className="w-8 h-8 clay-pill-secondary flex items-center justify-center font-black text-sm"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleConfirmReceived} className="p-5 space-y-4 text-xs">
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-2xl border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[11px] leading-relaxed">
+            <form onSubmit={handleConfirmReceived} className="p-6 space-y-4 text-xs">
+              <div className="p-3.5 clay-cushion-warm rounded-control text-ink text-[11px] leading-relaxed font-medium">
                 💡 <strong>Mẹo nhỏ:</strong> Bạn vui lòng chụp từ 1 đến 5 ảnh tổng thể gói hàng, phụ kiện và tình trạng đồ lúc mở hộp để bảo vệ quyền lợi hoàn cọc 100% của bạn nhé!
               </div>
 
               {/* Upload Input & Preview */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="font-black text-zinc-700 dark:text-zinc-300">
-                    📸 Ảnh tình trạng đồ lúc nhận ({proofFiles.length}/5 ảnh) <span className="text-red-500">*</span>
+                  <label className="font-black text-ink">
+                    📸 Ảnh tình trạng đồ lúc nhận ({proofFiles.length}/5 ảnh) <span className="text-pink-500">*</span>
                   </label>
                   {proofFiles.length < 5 && (
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-xs font-black text-pink-600 dark:text-pink-400 hover:underline"
+                      className="text-xs font-black text-accent hover:underline"
                     >
                       + Chọn thêm ảnh
                     </button>
@@ -534,28 +532,28 @@ function TrackingContent() {
                 {proofPreviews.length === 0 ? (
                   <div
                     onClick={() => fileInputRef.current?.click()}
-                    className="border-2 border-dashed border-rose-300 dark:border-pink-800 rounded-2xl p-6 text-center cursor-pointer hover:bg-rose-50/50 dark:hover:bg-pink-950/30 transition-colors"
+                    className="clay-inset-well rounded-control p-6 text-center cursor-pointer hover:opacity-90 transition-opacity"
                   >
                     <span className="text-3xl block mb-1">📷</span>
-                    <p className="font-bold text-zinc-700 dark:text-zinc-300">
+                    <p className="font-black text-ink">
                       Bấm vào đây để chọn ảnh chụp gói đồ
                     </p>
-                    <p className="text-[10px] text-zinc-400 mt-0.5">
+                    <p className="text-[11px] text-ink-secondary font-medium mt-0.5">
                       Hỗ trợ tối đa 5 ảnh (JPG, PNG, WebP)
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
                     {proofPreviews.map((url, idx) => (
                       <div
                         key={idx}
-                        className="relative aspect-[3/4] rounded-xl overflow-hidden border-2 border-rose-200 dark:border-pink-800 group"
+                        className="relative aspect-[3/4] rounded-control overflow-hidden clay-surface group"
                       >
                         <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => handleRemoveProofFile(idx)}
-                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-[10px] font-black shadow"
+                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px] font-black shadow-md"
                           title="Xóa ảnh này"
                         >
                           ✕
@@ -566,9 +564,9 @@ function TrackingContent() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="aspect-[3/4] rounded-xl border-2 border-dashed border-rose-300 dark:border-pink-800 flex flex-col items-center justify-center text-zinc-400 hover:text-pink-600 transition-colors"
+                        className="aspect-[3/4] rounded-control clay-inset-well flex flex-col items-center justify-center text-ink-secondary hover:text-accent transition-colors"
                       >
-                        <span className="text-xl">+</span>
+                        <span className="text-xl font-black">+</span>
                         <span className="text-[10px] font-bold">Thêm ảnh</span>
                       </button>
                     )}
@@ -577,8 +575,8 @@ function TrackingContent() {
               </div>
 
               {/* Note input */}
-              <div className="space-y-1">
-                <label className="font-black text-zinc-700 dark:text-zinc-300">
+              <div className="space-y-1.5">
+                <label className="font-black text-ink">
                   Ghi chú thêm về đồ lúc nhận (không bắt buộc)
                 </label>
                 <textarea
@@ -586,28 +584,28 @@ function TrackingContent() {
                   value={proofNote}
                   onChange={(e) => setProofNote(e.target.value)}
                   placeholder="Ví dụ: Đã nhận đủ đồ, phụ kiện nguyên vẹn..."
-                  className="w-full p-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-medium focus:ring-2 focus:ring-pink-500 outline-none"
+                  className="w-full p-3.5 clay-inset-well rounded-control text-ink font-medium outline-none focus:ring-2 focus:ring-[var(--focus)]"
                 />
               </div>
 
               {proofError && (
-                <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-bold">
+                <div className="p-3 rounded-control clay-cushion-pink text-ink text-xs font-black">
                   ⚠ {proofError}
                 </div>
               )}
 
-              <div className="flex gap-2 pt-3 border-t border-rose-100 dark:border-pink-950/60">
+              <div className="flex gap-3 pt-3 border-t border-[var(--border)]">
                 <button
                   type="button"
                   onClick={() => setShowProofModal(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 text-zinc-800 dark:text-zinc-200 font-black uppercase tracking-wider transition-colors"
+                  className="flex-1 py-3 clay-pill-secondary font-black uppercase tracking-wider text-xs"
                 >
                   Huỷ
                 </button>
                 <button
                   type="submit"
                   disabled={submittingProof || proofFiles.length === 0}
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-black uppercase tracking-wider disabled:opacity-50 transition-colors shadow-md"
+                  className="flex-1 py-3 clay-pill-primary font-black uppercase tracking-wider text-xs disabled:opacity-50"
                 >
                   {submittingProof ? 'Đang gửi...' : 'Hoàn Tất Nhận Hàng 💖'}
                 </button>

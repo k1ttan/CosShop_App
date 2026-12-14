@@ -59,7 +59,7 @@ export default async function ProductDetailPage({ params }: Props) {
   ])
 
   return (
-    <div className="min-h-screen bg-rose-50/40 dark:bg-[#120f17] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans selection:bg-pink-500 selection:text-white">
+    <div className="min-h-screen bg-ground text-ink flex flex-col font-sans selection:bg-pink-500 selection:text-white">
       {/* Header & Cart */}
       <NavbarWithCart />
 
@@ -75,14 +75,8 @@ export default async function ProductDetailPage({ params }: Props) {
         />
       </main>
 
-      {/* Footer */}
-      <footer className="mt-12 border-t border-zinc-200 dark:border-zinc-800 py-8 px-4 text-center text-xs text-zinc-500 max-w-5xl mx-auto w-full space-y-2">
-        <p className="font-black text-zinc-700 dark:text-zinc-300">
-          CosRent • Nền tảng Cho Thuê Trang Phục Cosplay Chuyên Nghiệp
-        </p>
-        <p className="font-semibold">
-          Tuân thủ nguyên tắc chống trùng lịch (Double Booking Prevention), tách biệt tiền cọc và tiền thuê minh bạch.
-        </p>
+      <footer className="mt-12 py-6 px-4 text-center text-xs text-ink-secondary max-w-5xl mx-auto w-full">
+        <span className="font-bold text-ink">CosRent</span> • Cho thuê trang phục cosplay
       </footer>
     </div>
   )

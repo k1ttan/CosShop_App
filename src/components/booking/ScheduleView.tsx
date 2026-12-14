@@ -1,25 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react'
-import {
-  format,
-  addMonths,
-  subMonths,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  eachDayOfInterval,
-  isSameMonth,
-  isSameDay,
-  isToday,
-  isBefore,
-  startOfToday,
-  parseISO,
-  isWithinInterval,
-  addDays,
-  subDays,
-} from 'date-fns'
+import { format, addMonths, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isToday, isBefore, isAfter, startOfToday, parseISO, isWithinInterval, addDays, subDays } from 'date-fns'
 
 export interface BookingInterval {
   id: string
@@ -64,6 +46,45 @@ export function ScheduleView({
     return eachDayOfInterval({ start: startDate, end: endDate })
   }, [startDate, endDate])
 
+  const effectiveBufferDays = Math.max(3, bufferDays)
+
+  const parsedBookings = useMemo(() => {
+    return bookings
+      .map((b) => {
+        try {
+          const bStart = parseISO(b.start_date)
+          const bEnd = parseISO(b.end_date)
+          if (Number.isNaN(bStart.getTime()) || Number.isNaN(bEnd.getTime())) return null
+          return { raw: b, bStart, bEnd }
+        } catch {
+          return null
+        }
+      })
+      .filter((item): item is { raw: BookingInterval; bStart: Date; bEnd: Date } => item !== null)
+  }, [bookings])
+
+  // Pure evaluator works across ALL months (not limited to currentMonth grid)
+  const evaluateDateStatus = (day: Date) => {
+    const isPast = isBefore(day, today)
+    let bookedCount = 0
+    let isBuffer = false
+    const bookingList: BookingInterval[] = []
+
+    for (const { raw, bStart, bEnd } of parsedBookings) {
+      if (isWithinInterval(day, { start: bStart, end: bEnd })) {
+        bookedCount += 1
+        bookingList.push(raw)
+      } else if (quantity === 1) {
+        const bufferEnd = addDays(bEnd, effectiveBufferDays)
+        if (isAfter(day, bEnd) && !isAfter(day, bufferEnd)) {
+          isBuffer = true
+        }
+      }
+    }
+
+    return { bookedCount, isBuffer, isPast, bookingList }
+  }
+
   const dateInfoMap = useMemo(() => {
     const map = new Map<
       string,
@@ -75,32 +96,24 @@ export function ScheduleView({
       }
     >()
 
-    const effectiveBufferDays = Math.max(3, bufferDays)
-
     days.forEach((day) => {
       const dayStr = format(day, 'yyyy-MM-dd')
       const isPast = isBefore(day, today)
-
       let bookedCount = 0
       let isBuffer = false
       const matchedBookings: BookingInterval[] = []
 
-      bookings.forEach((b) => {
-        try {
-          const bStart = parseISO(b.start_date)
-          const bEnd = parseISO(b.end_date)
-
-          if (isWithinInterval(day, { start: bStart, end: bEnd })) {
-            bookedCount += 1
-            matchedBookings.push(b)
-          } else if (quantity === 1) {
-            const bufferEnd = new Date(bEnd.getTime() + effectiveBufferDays * 24 * 60 * 60 * 1000)
-            if (day > bEnd && day <= bufferEnd) {
-              isBuffer = true
-            }
+      for (const { raw, bStart, bEnd } of parsedBookings) {
+        if (isWithinInterval(day, { start: bStart, end: bEnd })) {
+          bookedCount += 1
+          matchedBookings.push(raw)
+        } else if (quantity === 1) {
+          const bufferEnd = addDays(bEnd, effectiveBufferDays)
+          if (isAfter(day, bEnd) && !isAfter(day, bufferEnd)) {
+            isBuffer = true
           }
-        } catch {}
-      })
+        }
+      }
 
       map.set(dayStr, {
         bookedCount,
@@ -111,7 +124,7 @@ export function ScheduleView({
     })
 
     return map
-  }, [days, bookings, quantity, bufferDays, today])
+  }, [days, parsedBookings, quantity, effectiveBufferDays, today])
 
   const parsedSelStart = selectedStartDate ? parseISO(selectedStartDate) : null
   const parsedSelEnd = selectedEndDate ? parseISO(selectedEndDate) : null
@@ -120,21 +133,31 @@ export function ScheduleView({
   const actualUsageStart = parsedSelStart && parsedSelEnd ? addDays(parsedSelStart, 1) : null
   const actualUsageEnd = parsedSelStart && parsedSelEnd ? subDays(parsedSelEnd, 1) : null
 
-  // Kiểm tra 1 ngày cụ thể có khả dụng hay không
+  // Kiểm tra 1 ngày cụ thể có khả dụng hay không (kể cả ngày nằm ở tháng trước/sau)
   const checkDayAvailability = (day: Date): { available: boolean; reason?: string } => {
-    const dayStr = format(day, 'yyyy-MM-dd')
-    const info = dateInfoMap.get(dayStr)
+    const info = evaluateDateStatus(day)
 
-    if (info?.isPast || isBefore(day, today)) {
+    if (info.isPast) {
       return { available: false, reason: `Ngày ${format(day, 'dd/MM/yyyy')} là ngày trong quá khứ.` }
     }
-    if (info && info.bookedCount >= quantity) {
+    if (info.bookedCount >= quantity) {
       return { available: false, reason: `Ngày ${format(day, 'dd/MM/yyyy')} đã kín lịch thuê.` }
     }
-    if (info?.isBuffer) {
-      return { available: false, reason: `Ngày ${format(day, 'dd/MM/yyyy')} thuộc vùng đệm 3 ngày giặt sấy của shop.` }
+    if (info.isBuffer) {
+      return { available: false, reason: `Ngày ${format(day, 'dd/MM/yyyy')} thuộc vùng đệm ${effectiveBufferDays} ngày giặt sấy của shop.` }
     }
     return { available: true }
+  }
+
+  // Kiểm tra vùng đệm 2 chiều: ngày trả (returnDay) không được cách đơn kế tiếp < effectiveBufferDays
+  const checkReturnBufferConflict = (returnDay: Date): string | null => {
+    if (quantity !== 1) return null
+    for (const { bStart } of parsedBookings) {
+      if (isAfter(bStart, returnDay) && !isAfter(bStart, addDays(returnDay, effectiveBufferDays))) {
+        return `Ngày trả ${format(returnDay, 'dd/MM/yyyy')} cần cách đơn tiếp theo (${format(bStart, 'dd/MM/yyyy')}) ít nhất ${effectiveBufferDays} ngày để shop giặt sấy.`
+      }
+    }
+    return null
   }
 
   // Xử lý click ngày để chọn khoảng
@@ -175,6 +198,12 @@ export function ScheduleView({
         return
       }
 
+      const nextBufferMsg = checkReturnBufferConflict(returnDay)
+      if (nextBufferMsg) {
+        setValidationWarning(nextBufferMsg)
+        return
+      }
+
       const startStr = format(pickupDay, 'yyyy-MM-dd')
       const endStr = format(returnDay, 'yyyy-MM-dd')
       onSelectRange(startStr, endStr)
@@ -206,6 +235,13 @@ export function ScheduleView({
               err.reason?.toLowerCase() || 'không khả dụng'
             }`
           )
+          setMultiRangeStart(null)
+          return
+        }
+
+        const nextBufferMsg = checkReturnBufferConflict(returnDay)
+        if (nextBufferMsg) {
+          setValidationWarning(nextBufferMsg)
           setMultiRangeStart(null)
           return
         }
@@ -297,12 +333,12 @@ export function ScheduleView({
 
       {/* ── BỘ CHỌN CHẾ ĐỘ THUÊ: 1 NGÀY HOẶC NHIỀU NGÀY ── */}
       {!readOnly && (
-        <div className="p-3.5 rounded-2xl clay-surface space-y-2">
+        <div className="p-3.5 rounded-surface clay-surface space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase text-[var(--dp-color-ink)]">
               ⚡ Chế độ chọn lịch:
             </span>
-            <div className="inline-flex rounded-full p-1 clay-inset-well gap-1">
+            <div className="inline-flex rounded-control p-1 clay-inset-well gap-1">
               <button
                 type="button"
                 onClick={() => {
@@ -310,7 +346,7 @@ export function ScheduleView({
                   setMultiRangeStart(null)
                   setValidationWarning(null)
                 }}
-                className={`px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1 rounded-control text-xs font-bold transition-all cursor-pointer ${
                   selectionMode === 'single'
                     ? 'clay-pill-primary'
                     : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
@@ -325,9 +361,9 @@ export function ScheduleView({
                   setMultiRangeStart(null)
                   setValidationWarning(null)
                 }}
-                className={`px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1 rounded-control text-xs font-bold transition-all cursor-pointer ${
                   selectionMode === 'multi'
-                    ? 'clay-cushion-lavender font-bold'
+                    ? 'clay-pill-primary'
                     : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
                 }`}
               >

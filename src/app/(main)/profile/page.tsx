@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -83,11 +83,7 @@ export default function ProfilePage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [passwordMsg, setPasswordMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
-  useEffect(() => {
-    fetchProfile()
-  }, [])
-
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     setLoading(true)
     try {
       const res = await fetch('/api/profile')
@@ -114,7 +110,11 @@ export default function ProfilePage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [router])
+
+  useEffect(() => {
+    void fetchProfile()
+  }, [fetchProfile])
 
   const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -324,11 +324,11 @@ export default function ProfilePage() {
             </h1>
             <p className="text-ink-secondary text-sm font-semibold truncate">{email}</p>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
-              <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black ${kycBadge.color}`}>
+              <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-control text-[11px] font-black ${kycBadge.color}`}>
                 {kycBadge.icon} {kycBadge.label}
               </span>
               {profile?.is_admin && (
-                <span className="clay-cushion-lavender inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black text-ink">
+                <span className="clay-cushion-lavender inline-flex items-center gap-1 px-3 py-1 rounded-control text-[11px] font-black text-ink">
                   🛡️ Quản trị viên
                 </span>
               )}
@@ -403,8 +403,8 @@ export default function ProfilePage() {
             }}
             className={`flex-1 py-2.5 px-3 rounded-control transition-all ${
               activeTab === tab.id
-                ? 'clay-pill-primary text-ink'
-                : 'clay-pill-secondary text-ink-secondary'
+                ? 'clay-pill-primary'
+                : 'clay-pill-secondary'
             }`}
           >
             {tab.label}
@@ -511,7 +511,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={!!pendingRequest || submitting || uploadingAvatar}
-            className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+            className="clay-pill-primary w-full py-4 px-6 rounded-control font-black text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting
               ? '⏳ Đang gửi...'
@@ -606,7 +606,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={submitting || !newPassword || !confirmPassword}
-            className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+            className="clay-pill-primary w-full py-4 px-6 rounded-control font-black text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? '⏳ Đang cập nhật...' : '🔒 Đổi Mật Khẩu Ngay'}
           </button>

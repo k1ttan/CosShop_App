@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { addDaysToDateString } from '@/lib/utils/helpers'
 import type { CheckOverlapParams } from '@/types/database'
 
 const MAX_ACTIVE_BOOKINGS_PER_USER = 3
@@ -69,21 +70,20 @@ export async function checkBookingOverlap({
   }
 
   // 1. Kiểm tra đơn trước: từ ngày trả của đơn trước đến ngày nhận đồ của đơn này phải >= bufferDays
-  const { data: previousConflict, error: prevError } = await supabase
+  const prevBufferBoundary = addDaysToDateString(start_date, -bufferDays)
+  let prevQuery = supabase
     .from('bookings')
     .select('id, end_date')
     .eq('costume_id', costume_id)
-    .in('status', ['confirmed', 'shipping', 'renting', 'returned', 'inspecting'])
+    .in('status', ['confirmed', 'shipping', 'renting', 'overdue', 'returned', 'inspecting'])
     .lt('end_date', start_date)
-    .gte(
-      'end_date',
-      new Date(
-        new Date(start_date).getTime() - bufferDays * 24 * 60 * 60 * 1000
-      )
-        .toISOString()
-        .split('T')[0]
-    )
-    .limit(1)
+    .gte('end_date', prevBufferBoundary)
+
+  if (exclude_booking_id) {
+    prevQuery = prevQuery.neq('id', exclude_booking_id)
+  }
+
+  const { data: previousConflict, error: prevError } = await prevQuery.limit(1)
 
   if (prevError) {
     return { hasOverlap: true, error: 'Lỗi kiểm tra thời gian vệ sinh' }
@@ -97,21 +97,20 @@ export async function checkBookingOverlap({
   }
 
   // 2. Kiểm tra đơn sau: từ ngày trả của đơn này đến ngày nhận đồ của đơn sau cũng phải >= bufferDays
-  const { data: nextConflict, error: nextError } = await supabase
+  const nextBufferBoundary = addDaysToDateString(end_date, bufferDays)
+  let nextQuery = supabase
     .from('bookings')
     .select('id, start_date')
     .eq('costume_id', costume_id)
-    .in('status', ['confirmed', 'shipping', 'renting'])
+    .in('status', ['confirmed', 'shipping', 'renting', 'overdue'])
     .gt('start_date', end_date)
-    .lte(
-      'start_date',
-      new Date(
-        new Date(end_date).getTime() + bufferDays * 24 * 60 * 60 * 1000
-      )
-        .toISOString()
-        .split('T')[0]
-    )
-    .limit(1)
+    .lte('start_date', nextBufferBoundary)
+
+  if (exclude_booking_id) {
+    nextQuery = nextQuery.neq('id', exclude_booking_id)
+  }
+
+  const { data: nextConflict, error: nextError } = await nextQuery.limit(1)
 
   if (nextError) {
     return { hasOverlap: true, error: 'Lỗi kiểm tra lịch đơn tiếp theo' }

@@ -87,10 +87,10 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
           <input
             id="search-input"
             type="text"
-            placeholder="Tìm kiếm nhân vật, anime, game (ví dụ: Raiden, Frieren, Hu Tao, Kimetsu)..."
+            placeholder="Tìm nhân vật, series..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-3.5 clay-inset-well rounded-full text-xs sm:text-sm text-[var(--dp-color-ink)] placeholder-[var(--dp-color-ink-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--dp-color-accent)] font-medium transition-all"
+            className="w-full pl-11 pr-4 py-3.5 clay-inset-well rounded-control text-xs sm:text-sm text-[var(--dp-color-ink)] placeholder-[var(--dp-color-ink-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--dp-color-btn-primary)] font-medium transition-all"
           />
         </div>
 
@@ -101,13 +101,13 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
             {/* Tất cả */}
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-transform cursor-pointer shrink-0 ${
+              className={`px-4 py-2 rounded-control text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 selectedCategory === 'all'
-                  ? 'clay-pill-primary scale-105'
-                  : 'clay-pill-secondary hover:scale-105'
+                  ? 'clay-pill-primary'
+                  : 'clay-pill-secondary'
               }`}
             >
-              🌸 Tất cả
+              Tất cả
             </button>
 
             {/* Hot Series Chips */}
@@ -115,15 +115,15 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
               <button
                 key={series}
                 onClick={() => setSelectedCategory(series)}
-                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-transform cursor-pointer shrink-0 ${
+                className={`px-4 py-2 rounded-control text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                   selectedCategory === series
-                    ? 'clay-pill-primary scale-105'
-                    : 'clay-pill-secondary hover:scale-105'
+                    ? 'clay-pill-primary'
+                    : 'clay-pill-secondary'
                 }`}
               >
-                🔥 {series}
+                {series}
                 {seriesCounts[series] ? (
-                  <span className="ml-1 text-[10px] opacity-75">({seriesCounts[series]})</span>
+                  <span className="ml-1 text-[10px] opacity-80">({seriesCounts[series]})</span>
                 ) : null}
               </button>
             ))}
@@ -132,9 +132,9 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
             {isSelectedOutOfTop && (
               <button
                 onClick={() => setSelectedCategory(selectedCategory)}
-                className="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap clay-pill-primary scale-105 shrink-0"
+                className="px-4 py-2 rounded-control text-xs font-bold whitespace-nowrap clay-pill-primary shrink-0"
               >
-                ✨ {selectedCategory}
+                {selectedCategory}
               </button>
             )}
           </div>
@@ -145,11 +145,11 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
               setModalSearch('')
               setIsCategoryModalOpen(true)
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 clay-pill-secondary hover:scale-105 transition-transform cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-control text-xs font-bold whitespace-nowrap shrink-0 clay-pill-secondary cursor-pointer"
             title="Xem tất cả danh mục"
           >
-            <span>📂 Danh mục</span>
-            <span className="clay-cushion-pink px-2 py-0.5 rounded-full text-[10px] font-black">
+            <span>Danh mục</span>
+            <span className="clay-cushion-pink px-2 py-0.5 rounded-control text-[10px] font-bold">
               {seriesList.length}
             </span>
           </button>
@@ -159,7 +159,7 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
       {/* Category Modal / Popup */}
       {isCategoryModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
           onClick={() => setIsCategoryModalOpen(false)}
         >
           <div
@@ -181,14 +181,14 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
               </div>
               <button
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="w-8 h-8 rounded-full clay-pill-secondary flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="w-8 h-8 rounded-control clay-pill-secondary flex items-center justify-center font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             {/* Quick Filter Search in Modal */}
-            <div className="p-4 border-b border-white/60 dark:border-white/10 bg-black/5 dark:bg-white/5">
+            <div className="p-4 border-b border-[var(--dp-color-border)] bg-slate-100/70 dark:bg-white/5">
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--dp-color-accent)] text-xs">
                   🔍
@@ -198,7 +198,7 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
                   placeholder="Tìm tên series anime / game..."
                   value={modalSearch}
                   onChange={(e) => setModalSearch(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-full clay-inset-well text-xs text-[var(--dp-color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--dp-color-accent)] font-medium"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-control clay-inset-well text-xs text-[var(--dp-color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--dp-color-btn-primary)] font-medium"
                 />
               </div>
             </div>
@@ -212,19 +212,19 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
                     setSelectedCategory('all')
                     setIsCategoryModalOpen(false)
                   }}
-                  className={`w-full text-left p-3.5 rounded-2xl flex items-center justify-between transition-all cursor-pointer ${
+                  className={`w-full text-left p-3.5 rounded-control flex items-center justify-between transition-all cursor-pointer ${
                     selectedCategory === 'all'
                       ? 'clay-pill-primary shadow-sm'
-                      : 'clay-surface hover:scale-[1.01]'
+                      : 'clay-surface hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-400'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-base">🌸</span>
-                    <span className="text-xs sm:text-sm font-bold text-[var(--dp-color-ink)]">
+                    <span className={`text-xs sm:text-sm font-bold ${selectedCategory === 'all' ? 'text-white' : 'text-[var(--dp-color-ink)]'}`}>
                       Tất cả trang phục
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-[var(--dp-color-accent)]">
+                  <span className={`text-xs font-bold ${selectedCategory === 'all' ? 'text-white' : 'text-[var(--dp-color-accent)]'}`}>
                     {costumes.length} bộ
                   </span>
                 </button>
@@ -252,24 +252,24 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
                             setSelectedCategory(series)
                             setIsCategoryModalOpen(false)
                           }}
-                          className={`p-3 rounded-2xl text-left transition-all flex items-center justify-between group cursor-pointer ${
+                          className={`p-3 rounded-control text-left transition-all flex items-center justify-between group cursor-pointer ${
                             isSelected
                               ? 'clay-pill-primary shadow-sm'
-                              : 'clay-surface hover:scale-[1.01]'
+                              : 'clay-surface hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-400'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 min-w-0 pr-2">
                             <span className="text-xs shrink-0">
                               {isHot ? '🔥' : '✨'}
                             </span>
-                            <span className="text-xs text-[var(--dp-color-ink)] truncate font-semibold">
+                            <span className={`text-xs truncate font-semibold ${isSelected ? 'text-white' : 'text-[var(--dp-color-ink)]'}`}>
                               {series}
                             </span>
                           </div>
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                            className={`text-[10px] px-2 py-0.5 rounded-control font-bold shrink-0 ${
                               isSelected
-                                ? 'bg-black/20 text-[var(--dp-color-ink)]'
+                                ? 'bg-white/20 text-white'
                                 : 'clay-inset-well text-[var(--dp-color-ink-secondary)]'
                             }`}
                           >
@@ -284,7 +284,7 @@ export function CatalogClient({ costumes, seriesList }: CatalogClientProps) {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-white/60 dark:border-white/10 flex justify-end">
+            <div className="p-4 border-t border-[var(--dp-color-border)] flex justify-end">
               <button
                 onClick={() => setIsCategoryModalOpen(false)}
                 className="px-5 py-2 clay-pill-primary text-xs font-bold cursor-pointer"

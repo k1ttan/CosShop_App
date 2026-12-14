@@ -179,20 +179,20 @@ export default function MyBookingsPage() {
   })
 
   return (
-    <div className="min-h-screen bg-rose-50/30 dark:bg-[#141118] text-zinc-900 dark:text-zinc-100 py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-ground text-ink py-8 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Breadcrumb & Navigation */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-black text-zinc-500 hover:text-pink-600 dark:hover:text-pink-400 transition-colors"
+            className="clay-pill-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control text-xs font-black"
           >
             <span>← Quay lại Trang Chủ</span>
           </Link>
 
           <Link
             href="/tracking"
-            className="text-xs font-black text-rose-600 dark:text-pink-400 hover:underline flex items-center gap-1"
+            className="clay-pill-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control text-xs font-black text-accent"
           >
             <span>🔍 Tra cứu đơn bằng Mã</span>
           </Link>
@@ -202,7 +202,7 @@ export default function MyBookingsPage() {
         <div className="clay-tray rounded-tray p-6 sm:p-8 space-y-5 text-ink relative overflow-hidden">
           <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full clay-cushion-pink text-ink text-[11px] font-black uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-control clay-cushion-pink text-ink text-[11px] font-black uppercase tracking-wider mb-2">
                 <span>📦 Quản Lý Đơn Đặt Thuê</span>
               </div>
               <h1 className="font-sans font-black text-2xl sm:text-3xl text-ink">
@@ -278,7 +278,7 @@ export default function MyBookingsPage() {
             <div className="pt-1">
               <Link
                 href="/"
-                className="clay-pill-primary inline-flex px-6 py-3 rounded-control text-ink text-xs font-black"
+                className="clay-pill-primary inline-flex px-6 py-3 rounded-control text-xs font-black"
               >
                 🌸 Khám phá trang phục ngay
               </Link>
@@ -305,7 +305,7 @@ export default function MyBookingsPage() {
                         #{b.id.slice(0, 8).toUpperCase()}
                       </span>
                       {b.rental_type && (
-                        <span className="clay-cushion-lavender px-3 py-0.5 rounded-full text-[10px] font-black uppercase text-ink">
+                        <span className="clay-cushion-lavender px-3 py-0.5 rounded-control text-[10px] font-black uppercase text-ink">
                           {b.rental_type === 'test' ? '🏠 Gói Test Nhà' : '🎪 Gói Đi Fes/Shoot'}
                         </span>
                       )}
@@ -318,12 +318,12 @@ export default function MyBookingsPage() {
 
                   {/* Costume Summary & Price */}
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                    <div className="clay-inset-well relative w-20 h-24 rounded-control overflow-hidden bg-ground flex-shrink-0">
+                    <div className="clay-media-frame relative w-20 h-24 rounded-media overflow-hidden flex-shrink-0">
                       <Image
                         src={costumeImg}
                         alt={b.costume?.name || 'Costume'}
                         fill
-                        className="object-cover"
+                        className="object-contain p-0.5"
                         unoptimized
                       />
                     </div>
@@ -334,7 +334,7 @@ export default function MyBookingsPage() {
                           {b.costume?.series}
                         </span>
                         {b.costume?.brand && (
-                          <span className="clay-cushion-warm text-[10px] px-2 py-0.5 rounded-full text-ink font-bold">
+                          <span className="clay-cushion-warm text-[10px] px-2.5 py-0.5 rounded-control text-ink font-bold">
                             Hãng: {b.costume.brand}
                           </span>
                         )}
@@ -383,7 +383,7 @@ export default function MyBookingsPage() {
                             href={b.tracking_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="clay-pill-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-control text-ink text-xs font-black"
+                            className="clay-pill-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-control text-xs font-black"
                           >
                             <span>Tra cứu hành trình đơn ↗</span>
                           </a>
@@ -412,7 +412,7 @@ export default function MyBookingsPage() {
                             setProofNote('')
                             setErrorMessage(null)
                           }}
-                          className="clay-pill-primary w-full sm:w-auto px-5 py-2.5 rounded-control text-ink text-xs font-black flex items-center justify-center gap-1.5"
+                          className="clay-pill-primary w-full sm:w-auto px-5 py-2.5 rounded-control text-xs font-black flex items-center justify-center gap-1.5"
                         >
                           <span>📸 Xác Nhận Đã Nhận Hàng</span>
                         </button>
@@ -444,9 +444,9 @@ export default function MyBookingsPage() {
                             href={img}
                             target="_blank"
                             rel="noreferrer"
-                            className="clay-inset-well relative w-16 h-20 rounded-control overflow-hidden flex-shrink-0 group"
+                            className="clay-media-frame relative w-16 h-20 rounded-media overflow-hidden flex-shrink-0 group"
                           >
-                            <img src={img} alt={`Proof ${i}`} className="w-full h-full object-cover" />
+                            <img src={img} alt={`Proof ${i}`} className="w-full h-full object-contain p-0.5" />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[9px] font-bold">
                               Phóng to
                             </div>
@@ -468,7 +468,7 @@ export default function MyBookingsPage() {
                             key={step.key}
                             className={`p-2.5 rounded-control transition-all ${
                               isCurrent
-                                ? 'clay-cushion-pink ring-2 ring-accent text-ink'
+                                ? 'clay-cushion-pink ring-2 ring-[#db2777] text-ink'
                                 : isDone
                                 ? 'clay-cushion-mint text-ink'
                                 : 'clay-surface text-ink-secondary/60'
@@ -521,7 +521,7 @@ export default function MyBookingsPage() {
       {/* ── MODAL XÁC NHẬN ĐÃ NHẬN HÀNG (UPLOAD ẢNH UNBOX) ── */}
       {receivingBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setReceivingBooking(null)}
         >
           <div
@@ -533,7 +533,7 @@ export default function MyBookingsPage() {
               <div className="flex items-center gap-3">
                 <span className="text-3xl">📦</span>
                 <div>
-                  <h3 className="font-serif font-black text-base text-ink">
+                  <h3 className="font-sans font-black text-base text-ink">
                     Xác Nhận Đã Nhận Hàng
                   </h3>
                   <p className="text-[11px] text-ink-secondary font-bold">
@@ -599,13 +599,13 @@ export default function MyBookingsPage() {
                     {proofPreviews.map((url, idx) => (
                       <div
                         key={idx}
-                        className="relative aspect-[3/4] rounded-control overflow-hidden clay-surface group"
+                        className="relative aspect-[3/4] rounded-media overflow-hidden clay-media-frame group"
                       >
-                        <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                        <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-contain p-0.5" />
                         <button
                           type="button"
                           onClick={() => handleRemoveProofFile(idx)}
-                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px] font-black shadow-md"
+                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-control bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[10px] font-black shadow-md"
                           title="Xóa ảnh này"
                         >
                           ✕

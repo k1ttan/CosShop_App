@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { requireAdminUser } from '@/lib/supabase/auth-helpers'
 import type {
   Conversation,
   ChatMessage,
@@ -321,22 +322,9 @@ export async function markChatAsRead(
  * 5. Admin Lưu trữ Cuộc trò chuyện (Đóng phiên tư vấn)
  */
 export async function archiveConversation(conversationId: string): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!profile?.is_admin) {
-    return { success: false, error: 'Quyền hạn không hợp lệ' }
-  }
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
   const { error } = await supabase
     .from('conversations')
@@ -397,21 +385,9 @@ export async function startNewConversationSession(): Promise<{
 export async function getAdminChatList(
   filterStatus?: 'active' | 'closed'
 ): Promise<Conversation[]> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) return []
-
-  // Kiểm tra quyền admin
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!profile?.is_admin) return []
+  const auth = await requireAdminUser()
+  if (!auth.ok) return []
+  const { supabase } = auth
 
   let query = supabase
     .from('conversations')

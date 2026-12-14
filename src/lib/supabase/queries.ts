@@ -4,7 +4,6 @@
  */
 import { createClient } from '@/lib/supabase/server'
 import type { Costume, Profile, BookingWithDetails, ReviewWithAuthor } from '@/types/database'
-import { MOCK_REVIEWS } from '@/lib/mock-data'
 
 // Re-export for components that import from queries
 export type { BookingWithDetails, Profile, ReviewWithAuthor }
@@ -187,37 +186,6 @@ export async function getAllBookings(opts?: {
   }) as unknown as BookingWithDetails[]
 }
 
-/**
- * Lấy booking của user hiện tại
- */
-export async function getMyBookings(): Promise<BookingWithDetails[]> {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) return []
-
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(
-      `
-      *,
-      costume:costumes (id, name, character, series, brand, image_urls, rent_price_per_day, rent_price_fes)
-    `
-    )
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    console.error('[getMyBookings] error:', error.message)
-    return []
-  }
-
-  return (data as unknown as BookingWithDetails[]) ?? []
-}
-
 // ──────────────────────────────────────────────
 // PROFILES (Admin: KYC queue)
 // ──────────────────────────────────────────────
@@ -312,16 +280,12 @@ export async function getReviewsByCostumeId(costumeId: string): Promise<ReviewWi
     const supabase = await createClient()
     const { data, error } = await supabase
       .from('reviews')
-      .select('*, profiles:user_id(full_name, cccd_image_url)')
+      .select('*, profiles:user_id(full_name, avatar_url)')
       .eq('costume_id', costumeId)
       .order('created_at', { ascending: false })
 
     if (error || !data || data.length === 0) {
-      // Fallback về mock data
-      const mockMatches = MOCK_REVIEWS.filter((r) => r.costume_id === costumeId)
-      if (mockMatches.length > 0) return mockMatches
-      // Nếu không có mock riêng cho costumeId, trả về 1 review mẫu chung
-      return MOCK_REVIEWS.slice(0, 2)
+      return []
     }
 
     interface ReviewRow {
@@ -334,7 +298,7 @@ export async function getReviewsByCostumeId(costumeId: string): Promise<ReviewWi
       images: string[] | null
       rental_type: 'test' | 'fes' | null
       created_at: string
-      profiles: { full_name: string | null; cccd_image_url: string | null } | null
+      profiles: { full_name: string | null; avatar_url: string | null } | null
     }
 
     return (data as unknown as ReviewRow[]).map((item) => ({
@@ -348,11 +312,10 @@ export async function getReviewsByCostumeId(costumeId: string): Promise<ReviewWi
       rental_type: item.rental_type ?? 'fes',
       created_at: item.created_at,
       author_name: item.profiles?.full_name || 'Khách hàng CosRent',
-      author_avatar: item.profiles?.cccd_image_url || null,
+      author_avatar: item.profiles?.avatar_url || null,
     }))
   } catch {
-    const mockMatches = MOCK_REVIEWS.filter((r) => r.costume_id === costumeId)
-    return mockMatches.length > 0 ? mockMatches : MOCK_REVIEWS.slice(0, 2)
+    return []
   }
 }
 

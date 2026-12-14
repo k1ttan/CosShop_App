@@ -356,7 +356,7 @@ export function AdminChatStudio() {
       {/* ──────────────────────────────────────────────────────────── */}
       {/* CỘT PHẢI: KHUNG TRÒ CHUYỆN CHÍNH                            */}
       {/* ──────────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex-1 flex flex-col bg-[var(--dp-color-surface)] overflow-hidden">
         {activeConv ? (
           <>
             {/* Header khung chat */}
@@ -389,7 +389,7 @@ export function AdminChatStudio() {
                 {activeConv.status === 'active' && (
                   <button
                     onClick={handleArchive}
-                    className="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-control border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                     title="Lưu trữ cuộc trò chuyện và đóng phiên tư vấn"
                   >
                     <span>📁</span>
@@ -405,7 +405,7 @@ export function AdminChatStudio() {
             </div>
 
             {/* Vùng Tin Nhắn */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-rose-50/20 dark:bg-zinc-950">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-[var(--dp-color-ground)]">
               {loadingMessages ? (
                 <div className="h-full flex items-center justify-center text-xs text-zinc-400">
                   Đang tải tin nhắn...
@@ -433,7 +433,7 @@ export function AdminChatStudio() {
             </div>
 
             {/* Khung Nhập Liệu Admin */}
-            <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+            <div className="p-3 border-t border-[var(--dp-color-border)] bg-[var(--dp-color-surface)]">
               {/* Quote Reply Banner */}
               {replyingTo && (
                 <div className="mb-2 px-3 py-1.5 rounded-lg bg-pink-50 dark:bg-zinc-800 border-l-4 border-pink-500 flex items-center justify-between text-xs animate-in fade-in">
@@ -458,9 +458,9 @@ export function AdminChatStudio() {
               {imagePreviews.length > 0 && (
                 <div className="flex gap-2 mb-2 p-1 overflow-x-auto">
                   {imagePreviews.map((preview, idx) => (
-                    <div key={idx} className="relative w-14 h-14 shrink-0 rounded-lg overflow-hidden border border-pink-200">
+                    <div key={idx} className="relative w-14 h-14 shrink-0 rounded-media overflow-hidden clay-media-frame">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={preview} alt="Xem trước" className="w-full h-full object-cover" />
+                      <img src={preview} alt="Xem trước" className="w-full h-full object-contain" />
                       <button
                         onClick={() => handleRemoveImage(idx)}
                         className="absolute top-0.5 right-0.5 w-4 h-4 bg-black/60 text-white rounded-full flex items-center justify-center text-[10px]"
@@ -484,7 +484,7 @@ export function AdminChatStudio() {
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isSending || selectedImages.length >= 3}
-                  className="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 hover:text-pink-600 transition-colors"
+                  className="p-2 rounded-control clay-pill-secondary text-ink-secondary hover:text-ink transition-colors"
                   title="Gửi ảnh tư vấn"
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -508,13 +508,13 @@ export function AdminChatStudio() {
                   }}
                   rows={1}
                   placeholder="Gõ tin nhắn phản hồi khách hàng..."
-                  className="flex-1 max-h-24 resize-none bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-pink-500"
+                  className="flex-1 max-h-24 resize-none clay-inset-well rounded-control px-3 py-2 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[var(--focus)]"
                 />
 
                 <button
                   onClick={handleSend}
                   disabled={isSending || (!inputText.trim() && selectedImages.length === 0)}
-                  className="p-2 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white hover:opacity-90 transition-opacity disabled:opacity-40"
+                  className="p-2.5 rounded-control clay-pill-primary transition-all disabled:opacity-40"
                   aria-label="Gửi tin nhắn"
                 >
                   {isSending ? (

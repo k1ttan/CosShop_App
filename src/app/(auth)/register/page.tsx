@@ -69,6 +69,10 @@ export default function RegisterPage() {
         return
       }
 
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('cosrent-auth-change'))
+      }
+
       setSuccess(true)
       setTimeout(() => {
         router.push('/login')
@@ -87,7 +91,7 @@ export default function RegisterPage() {
             <span className="text-2xl font-bold">👘</span>
           </div>
           <div>
-            <span className="font-serif font-black text-2xl tracking-tight text-ink">
+            <span className="font-sans font-black text-2xl tracking-tight text-ink">
               CosRent
             </span>
             <span className="block text-[11px] font-black tracking-wider text-accent uppercase -mt-0.5">
@@ -95,7 +99,7 @@ export default function RegisterPage() {
             </span>
           </div>
         </Link>
-        <h2 className="text-center font-serif text-2xl font-black tracking-tight text-ink uppercase">
+        <h2 className="text-center font-sans text-2xl font-black tracking-tight text-ink uppercase">
           Tạo tài khoản mới
         </h2>
         <p className="mt-2 text-center text-xs font-medium text-ink-secondary">

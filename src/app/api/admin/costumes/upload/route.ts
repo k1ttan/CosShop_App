@@ -1,28 +1,13 @@
-import { createClient } from '@/lib/supabase/server'
+import { requireAdminUser } from '@/lib/supabase/auth-helpers'
 import { NextResponse } from 'next/server'
 
 export async function POST(req: Request) {
   try {
-    const supabase = await createClient()
-
-    // 1. Kiểm tra xác thực Admin
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (!user) {
-      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
+    const auth = await requireAdminUser()
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('is_admin')
-      .eq('id', user.id)
-      .maybeSingle()
-
-    if (!profile?.is_admin) {
-      return NextResponse.json({ error: 'Bạn không có quyền Admin' }, { status: 403 })
-    }
+    const { supabase } = auth
 
     // 2. Lấy dữ liệu file từ FormData
     const formData = await req.formData()

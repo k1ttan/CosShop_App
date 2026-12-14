@@ -23,14 +23,16 @@ const config: Config = {
         "surface-cool": "var(--dp-color-surface-cool)",
       },
       fontFamily: {
-        sans: ["var(--font-instrument-sans)", "var(--font-vietnamese-sans)", "sans-serif"],
-        serif: ["var(--font-elegant-serif)", "serif"],
+        sans: ["var(--font-be-vietnam)", "Be Vietnam Pro", "system-ui", "sans-serif"],
+        serif: ["var(--font-be-vietnam)", "Be Vietnam Pro", "system-ui", "sans-serif"],
       },
       borderRadius: {
         tray: "var(--dp-radius-tray)",
         surface: "var(--dp-radius-surface)",
         control: "var(--dp-radius-control)",
+        pill: "var(--dp-radius-control)",
         disclosure: "var(--dp-radius-disclosure)",
+        media: "var(--dp-radius-media)",
       },
       transitionDuration: {
         interaction: "var(--dp-motion-interaction)",

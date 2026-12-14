@@ -17,6 +17,38 @@ export function formatCurrency(amount: number): string {
 
 export const formatVND = formatCurrency
 
+/**
+ * Parse YYYY-MM-DD as local midnight (avoids UTC offset bugs in GMT+7)
+ */
+export function parseLocalDate(dateStr: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim())
+  if (match) {
+    const year = Number(match[1])
+    const month = Number(match[2]) - 1
+    const day = Number(match[3])
+    return new Date(year, month, day)
+  }
+  return new Date(dateStr)
+}
+
+/**
+ * Format Date as local YYYY-MM-DD (avoids toISOString UTC shift)
+ */
+export function formatLocalDate(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+/**
+ * Add days to a YYYY-MM-DD date string safely in local time
+ */
+export function addDaysToDateString(dateStr: string, days: number): string {
+  const d = parseLocalDate(dateStr)
+  d.setDate(d.getDate() + days)
+  return formatLocalDate(d)
+}
 
 /**
  * Format ngày tháng kiểu Việt Nam
@@ -26,37 +58,60 @@ export function formatDate(dateStr: string): string {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-  }).format(new Date(dateStr))
+  }).format(parseLocalDate(dateStr))
 }
 
 /**
- * Tính số ngày giữa 2 ngày (bao gồm cả ngày đầu và ngày cuối)
+ * Tính số ngày chênh lệch (end - start)
  */
 export function getDaysBetween(start: string, end: string): number {
-  const startDate = new Date(start)
-  const endDate = new Date(end)
+  const startDate = parseLocalDate(start)
+  const endDate = parseLocalDate(end)
   const diff = endDate.getTime() - startDate.getTime()
-  return Math.ceil(diff / (1000 * 60 * 60 * 24))
+  return Math.round(diff / (1000 * 60 * 60 * 24))
 }
 
 /**
  * Tính số ngày thuê tính tiền (Chargeable Rental Days):
  * Logic: Không tính ngày nhận và trả đồ.
- * - Tổng ngày chiếm lịch = differenceInDays(end, start) + 1
  * - Nếu khoảng chiếm lịch >= 3 ngày: Số ngày tính tiền = (Ngày trả - Ngày nhận - 1)
  *   (Ví dụ: Nhận ngày 1, Trả ngày 5 -> chiếm 5 ngày -> trừ ngày 1 và ngày 5 còn 3 ngày tính tiền: 5 - 1 - 1 = 3 ngày)
  * - Nếu khoảng chiếm lịch là 1 ngày (nhận & trả cùng ngày) hoặc 2 ngày (nhận ngày 1, trả ngày 2): Tính tối thiểu 1 ngày thuê.
  */
 export function calcChargeableRentalDays(startDate: string, endDate: string): number {
   if (!startDate || !endDate) return 1
-  const start = new Date(startDate)
-  const end = new Date(endDate)
-  const diffDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
+  const diffDays = getDaysBetween(startDate, endDate)
   if (diffDays <= 1) {
-    return 1 // Thuê cùng ngày hoặc 2 ngày liên tiếp -> tính tối thiểu 1 ngày
+    return 1
   }
-  // Loại trừ ngày nhận và trả đồ
   return diffDays - 1
+}
+
+/**
+ * Phí vận chuyển chuẩn & helper
+ */
+export const STANDARD_SHIPPING_FEE = 35000
+
+export function calcShippingFee(
+  method: 'self_pickup' | 'shop_delivery' | 'third_party_courier'
+): number {
+  return method === 'self_pickup' ? 0 : STANDARD_SHIPPING_FEE
+}
+
+/**
+ * Tính đơn giá thuê/ngày chuẩn hóa theo gói Test hoặc Fes/Shoot
+ */
+export function getUnitRentPrice(
+  costume: { rent_price_per_day: number; rent_price_fes?: number | null },
+  rentalType: 'test' | 'fes' = 'fes'
+): number {
+  if (rentalType === 'test') {
+    return Number(costume.rent_price_per_day)
+  }
+  if (costume.rent_price_fes !== null && costume.rent_price_fes !== undefined && Number(costume.rent_price_fes) > 0) {
+    return Number(costume.rent_price_fes)
+  }
+  return Math.round((Number(costume.rent_price_per_day) * 1.4) / 10000) * 10000
 }
 
 /**
@@ -69,19 +124,19 @@ export function calcTotalRentFee(pricePerDay: number, startDate: string, endDate
 
 /**
  * Tính late fee
- * Rule 3: late_fee = số_ngày_trễ × rent_price_per_day × late_fee_multiplier
+ * Rule 3: late_fee = số_ngày_trễ × đơn_giá × late_fee_multiplier
  */
 export function calcLateFee(
   pricePerDay: number,
   endDate: string,
-  multiplier: number = 1.5
+  multiplier: number = 1.5,
+  now: Date = new Date()
 ): number {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const end = new Date(endDate)
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const end = parseLocalDate(endDate)
   if (today <= end) return 0
-  const overdueDays = getDaysBetween(endDate, today.toISOString().split('T')[0])
-  return overdueDays * pricePerDay * multiplier
+  const overdueDays = getDaysBetween(endDate, formatLocalDate(today))
+  return Math.round(overdueDays * pricePerDay * multiplier)
 }
 
 /**
@@ -90,16 +145,39 @@ export function calcLateFee(
 export function calcRefundAmount(
   depositFee: number,
   cancelledBy: 'user' | 'admin',
-  startDate: string
+  startDate: string,
+  now: Date = new Date()
 ): number {
-  if (cancelledBy === 'admin') return depositFee // 100% refund
+  if (cancelledBy === 'admin') return depositFee
 
-  const start = new Date(startDate)
-  const now = new Date()
+  const start = parseLocalDate(startDate)
   const hoursUntilStart = (start.getTime() - now.getTime()) / (1000 * 60 * 60)
 
-  if (hoursUntilStart >= 48) return depositFee * 0.8 // 80% refund
-  return 0 // 0% refund within 48h
+  if (hoursUntilStart >= 48) return Math.round(depositFee * 0.8)
+  return 0
+}
+
+/**
+ * State machine hợp lệ cho chuyển trạng thái đơn thuê
+ */
+export const VALID_BOOKING_TRANSITIONS: Record<string, string[]> = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['shipping', 'renting', 'cancelled'],
+  shipping: ['renting', 'cancelled'],
+  renting: ['returned', 'overdue'],
+  overdue: ['returned'],
+  returned: ['inspecting'],
+  inspecting: ['deposit_refunded', 'deposit_withheld'],
+  deposit_refunded: [],
+  deposit_withheld: [],
+  cancelled: [],
+}
+
+export function isValidBookingTransition(fromStatus: string, toStatus: string): boolean {
+  if (fromStatus === toStatus) return true
+  const allowed = VALID_BOOKING_TRANSITIONS[fromStatus]
+  if (!allowed) return false
+  return allowed.includes(toStatus)
 }
 
 /**

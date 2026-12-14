@@ -60,7 +60,7 @@ export function ChatMessageItem({
               image_urls: message.image_urls,
             })
           }
-          className="p-1.5 rounded-pill clay-pill-secondary text-ink-secondary hover:text-accent transition-colors shadow-sm"
+          className="p-1.5 rounded-control clay-pill-secondary text-ink-secondary hover:text-ink transition-colors shadow-sm"
           title="Trả lời tin nhắn"
           aria-label="Trả lời"
         >
@@ -85,7 +85,7 @@ export function ChatMessageItem({
               <img
                 src={message.context_data.image}
                 alt={message.context_data.title}
-                className="w-12 h-14 object-cover rounded-control shrink-0 clay-inset-well"
+                className="w-12 h-14 object-contain rounded-media shrink-0 clay-media-frame p-0.5"
               />
             )}
             <div className="flex-1 min-w-0">
@@ -114,10 +114,12 @@ export function ChatMessageItem({
 
         {/* Bong bóng tin nhắn */}
         <div
-          className={`rounded-control px-3.5 py-2 shadow-sm text-sm break-words ${
+          className={`rounded-control shadow-sm text-sm break-words ${
+            !message.content && message.image_urls?.length ? 'p-2' : 'px-3.5 py-2'
+          } ${
             isOwn
-              ? 'clay-cushion-pink text-ink rounded-br-xs font-medium'
-              : 'clay-surface text-ink rounded-bl-xs font-medium'
+              ? 'clay-cushion-pink text-[#3b0f26] dark:text-[#fce7f3] rounded-br-[4px] font-medium'
+              : 'clay-surface text-ink rounded-bl-[4px] font-medium'
           }`}
         >
           {/* Khối trích dẫn (Quote Reply Preview) */}
@@ -150,13 +152,19 @@ export function ChatMessageItem({
                 <div
                   key={idx}
                   onClick={() => onOpenImages(message.image_urls, idx)}
-                  className="overflow-hidden rounded-control cursor-pointer hover:opacity-95 transition-opacity clay-surface"
+                  className={`clay-media-frame rounded-media overflow-hidden cursor-pointer hover:opacity-95 transition-opacity ${
+                    message.image_urls.length > 1 ? 'aspect-square flex items-center justify-center' : ''
+                  }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img}
                     alt={`Ảnh đính kèm ${idx + 1}`}
-                    className="w-full max-h-48 object-cover rounded-control shadow-xs hover:scale-105 transition-transform duration-200"
+                    className={
+                      message.image_urls.length === 1
+                        ? 'block w-auto h-auto max-w-full max-h-[340px] object-contain mx-auto rounded-media'
+                        : 'w-full h-full object-contain rounded-media'
+                    }
                     loading="lazy"
                   />
                 </div>

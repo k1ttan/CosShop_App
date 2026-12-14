@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
+  const pathname = request.nextUrl.pathname
+  const protectedPaths = ['/profile', '/cart']
+  const adminPaths = ['/dashboard', '/admin']
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -44,11 +47,6 @@ export async function middleware(request: NextRequest) {
     // Auth DB error — allow access, page-level guards will handle it
     return supabaseResponse
   }
-
-  // Protect routes that require authentication
-  const protectedPaths = ['/profile', '/cart']
-  const adminPaths = ['/dashboard', '/admin']
-  const pathname = request.nextUrl.pathname
 
   // Tự động chuyển tiếp mã xác thực email PKCE về route handler callback
   if (

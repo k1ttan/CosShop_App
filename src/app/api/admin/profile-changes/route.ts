@@ -1,32 +1,16 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireAdminUser } from '@/lib/supabase/auth-helpers'
 
 export const dynamic = 'force-dynamic'
-
-async function requireAdmin(supabase: Awaited<ReturnType<typeof createClient>>) {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return null
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .single()
-
-  if (!profile?.is_admin) return null
-  return user
-}
 
 // GET: Lấy danh sách tất cả profile change requests (pending)
 export async function GET() {
   try {
-    const supabase = await createClient()
-    const admin = await requireAdmin(supabase)
-    if (!admin) {
-      return NextResponse.json({ error: 'Không có quyền truy cập' }, { status: 403 })
+    const auth = await requireAdminUser()
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
+    const { supabase } = auth
 
     // Bước 1: Lấy danh sách profile_change_requests
     const { data: requests, error: reqError } = await supabase

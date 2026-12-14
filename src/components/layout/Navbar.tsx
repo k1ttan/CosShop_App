@@ -94,6 +94,9 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
 
   const handleSignOut = async () => {
     await signOut()
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('cosrent-auth-change'))
+    }
     setUser(null)
     setProfile(null)
     setIsAdmin(false)
@@ -105,15 +108,15 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
   return (
     <>
       {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--dp-color-surface)]/90 dark:bg-[#1a1522]/90 border-b border-white/80 dark:border-white/5 shadow-[0_10px_25px_-10px_rgba(60,40,70,0.06)] transition-all">
+      <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--dp-color-surface)]/95 dark:bg-[#1b1f2e]/95 border-b border-[var(--dp-color-border)] shadow-sm transition-all">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           {/* Logo & Brand */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-2xl bg-[var(--dp-color-accent)] dark:bg-pink-600 flex items-center justify-center text-white shadow-[0_6px_14px_rgba(246,163,202,0.45),inset_2px_2px_4px_rgba(255,255,255,0.85),inset_-2px_-2px_4px_rgba(180,90,130,0.25)] border border-white/70 group-hover:scale-105 group-hover:rotate-3 transition-transform">
+            <div className="w-10 h-10 rounded-control bg-[#db2777] flex items-center justify-center text-white shadow-sm border border-[#be185d] group-hover:bg-[#be185d] transition-colors">
               <span className="text-xl font-bold">🌸</span>
             </div>
             <div>
-              <span className="font-serif font-black text-xl tracking-tight text-[var(--dp-color-ink)] dark:text-pink-200">
+              <span className="font-sans font-black text-xl tracking-tight text-[var(--dp-color-ink)] dark:text-pink-200">
                 CosRent
               </span>
               <span className="block text-[10px] font-black tracking-wider text-[var(--dp-color-accent)] dark:text-pink-400 uppercase -mt-1 flex items-center gap-1">
@@ -123,8 +126,8 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
           </Link>
 
           {/* Quick Search Tagline / Badges */}
-          <div className="hidden sm:flex items-center gap-2 text-xs text-[var(--dp-color-ink)] bg-[var(--dp-color-surface-warm)] px-3.5 py-1.5 rounded-full border border-white/80 shadow-[inset_1px_1px_3px_rgba(255,255,255,0.9),0_4px_10px_rgba(249,231,168,0.3)]">
-            <span className="inline-block w-2 h-2 rounded-full bg-[var(--dp-color-accent)] animate-pulse"></span>
+          <div className="hidden sm:flex items-center gap-2 text-xs text-[var(--dp-color-ink)] bg-[var(--dp-color-surface-warm)] px-3.5 py-1.5 rounded-control border border-[var(--dp-color-border)]">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#db2777] animate-pulse"></span>
             <span className="font-bold">✨ Đặt cọc an tâm • Giữ lịch chuẩn 100% 💖</span>
           </div>
 
@@ -137,7 +140,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             {isAdmin && (
               <Link
                 href="/dashboard"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full clay-cushion-lavender text-xs font-black uppercase tracking-wider transition-transform hover:scale-105"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-control clay-pill-secondary text-xs font-black uppercase tracking-wider"
               >
                 <span>⚙️ Quản trị</span>
               </Link>
@@ -183,7 +186,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             {/* Cart Trigger */}
             <button
               onClick={onOpenCart}
-              className="relative p-2.5 rounded-full clay-pill-secondary text-[var(--dp-color-ink)]"
+              className="relative p-2.5 rounded-control clay-pill-secondary text-[var(--dp-color-ink)]"
               aria-label="Giỏ hàng"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -195,7 +198,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
                 />
               </svg>
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[var(--dp-color-accent)] text-[#383139] text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-[0_3px_8px_rgba(246,163,202,0.6),inset_1px_1px_2px_rgba(255,255,255,0.9)] animate-bounce">
+                <span className="absolute -top-1 -right-1 bg-[#db2777] text-white text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
                   {cartCount}
                 </span>
               )}
@@ -205,12 +208,12 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
       </header>
 
       {/* Mobile Bottom Navigation Bar (Fixed bottom for mobile-first) */}
-      <nav className="sm:hidden fixed bottom-3 left-3 right-3 z-50 clay-tray px-4 py-2 flex items-center justify-around shadow-[0_12px_32px_rgba(60,40,70,0.15)] border border-white/80 dark:border-white/10 safe-area-pb">
+      <nav className="sm:hidden fixed bottom-3 left-3 right-3 z-50 clay-tray px-4 py-2 flex items-center justify-around shadow-lg border border-[var(--dp-color-border)] safe-area-pb">
         <Link
           href="/"
-          className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
+          className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-control ${
             pathname === '/'
-              ? 'clay-pill-primary text-[#383139]'
+              ? 'clay-pill-primary'
               : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
           }`}
         >
@@ -228,7 +231,7 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
           {cartCount > 0 && (
-            <span className="absolute -top-1 right-2 bg-[var(--dp-color-accent)] text-[#383139] text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
+            <span className="absolute -top-1 right-2 bg-[#db2777] text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
               {cartCount}
             </span>
           )}
@@ -238,9 +241,9 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
         {isAdmin ? (
           <Link
             href="/dashboard"
-            className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
+            className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-control ${
               pathname.startsWith('/dashboard')
-                ? 'clay-cushion-lavender text-[#382c4f]'
+                ? 'clay-pill-primary'
                 : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
             }`}
           >
@@ -253,9 +256,9 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
           <>
             <Link
               href="/profile/bookings"
-              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
+              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-control ${
                 pathname.startsWith('/profile/bookings')
-                  ? 'clay-pill-primary text-[#383139]'
+                  ? 'clay-pill-primary'
                   : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
               }`}
             >
@@ -266,9 +269,9 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
             </Link>
             <Link
               href="/profile"
-              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
+              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-control ${
                 pathname === '/profile'
-                  ? 'clay-pill-primary text-[#383139]'
+                  ? 'clay-pill-primary'
                   : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
               }`}
             >
@@ -282,9 +285,9 @@ export function Navbar({ onOpenCart }: { onOpenCart: () => void }) {
           <>
             <Link
               href="/tracking"
-              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-full ${
+              className={`flex flex-col items-center gap-1 text-[11px] font-black transition-all px-2.5 py-1 rounded-control ${
                 pathname.startsWith('/tracking')
-                  ? 'clay-cushion-cool text-[#17374f]'
+                  ? 'clay-pill-primary'
                   : 'text-[var(--dp-color-ink-secondary)] hover:text-[var(--dp-color-ink)]'
               }`}
             >

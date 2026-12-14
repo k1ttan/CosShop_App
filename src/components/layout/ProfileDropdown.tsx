@@ -48,11 +48,11 @@ export function ProfileDropdown({ user, profile, onSignOut }: ProfileDropdownPro
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full clay-pill-secondary transition-all group cursor-pointer"
+        className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-control clay-pill-secondary transition-all group cursor-pointer"
         aria-label="Tài khoản cá nhân"
         aria-expanded={isOpen}
       >
-        <div className="w-7 h-7 rounded-full overflow-hidden bg-[var(--dp-color-accent)] flex items-center justify-center text-[var(--dp-color-ink)] text-xs font-black shadow-xs flex-shrink-0">
+        <div className="w-7 h-7 rounded-full overflow-hidden bg-[#db2777] flex items-center justify-center text-white text-xs font-black shadow-xs flex-shrink-0">
           {avatarUrl ? (
             <Image
               src={avatarUrl}

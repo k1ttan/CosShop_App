@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useMemo, useState, useEffect } from 'react'
+import React, { useMemo, useState, useEffect, useCallback } from 'react'
 import { SmartImage } from '@/components/ui/SmartImage'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCartStore } from '@/store/useCartStore'
-import { formatVND, calcChargeableRentalDays } from '@/lib/utils/helpers'
+import { formatVND, calcChargeableRentalDays, getUnitRentPrice, STANDARD_SHIPPING_FEE } from '@/lib/utils/helpers'
 import { createBooking } from '@/lib/supabase/actions'
 import { ScheduleView, BookingInterval } from './ScheduleView'
 import { ShippingMethod } from '@/types/database'
@@ -73,48 +73,60 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     }
   }, [items, selectedCostumeId])
 
-  // Fetch bookings mới nhất cho các trang phục trong giỏ khi mở Drawer hoặc đổi món
+  const costumeIdsKey = useMemo(
+    () => Array.from(new Set(items.map((i) => i.costume.id))).sort().join(','),
+    [items]
+  )
+
+  // Fetch bookings mới nhất cho các trang phục trong giỏ (song song, chỉ gọi khi mở Drawer hoặc đổi danh sách đồ)
   useEffect(() => {
-    if (!isOpen || items.length === 0) return
+    if (!isOpen || !costumeIdsKey) return
+
+    let cancelled = false
+    const uniqueIds = costumeIdsKey.split(',')
 
     async function fetchBookings() {
       setIsLoadingBookings(true)
       const newMap: Record<string, BookingInterval[]> = {}
-      for (const item of items) {
-        try {
-          const res = await fetch(`/api/costumes/${item.costume.id}/bookings`, {
-            cache: 'no-store',
-          })
-          const data = await res.json()
-          if (data.bookings) {
-            newMap[item.costume.id] = data.bookings
+      await Promise.all(
+        uniqueIds.map(async (costumeId) => {
+          try {
+            const res = await fetch(`/api/costumes/${costumeId}/bookings`, {
+              cache: 'no-store',
+            })
+            const data = await res.json()
+            if (data.bookings) {
+              newMap[costumeId] = data.bookings
+            }
+          } catch (e) {
+            console.error('Error fetching bookings:', e)
           }
-        } catch (e) {
-          console.error('Error fetching bookings:', e)
-        }
+        })
+      )
+      if (!cancelled) {
+        setCostumeBookingsMap(newMap)
+        setIsLoadingBookings(false)
       }
-      setCostumeBookingsMap(newMap)
-      setIsLoadingBookings(false)
     }
 
-    fetchBookings()
-  }, [isOpen, items])
+    void fetchBookings()
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen, costumeIdsKey])
 
   // Hàm tính đơn giá theo rentalType
-  const getItemDailyRent = (item: { costume: { rent_price_per_day: number; rent_price_fes?: number | null }; rentalType?: 'test' | 'fes' }) => {
-    if (item.rentalType === 'test') {
-      return item.costume.rent_price_per_day
-    }
-    return item.costume.rent_price_fes ?? (Math.round((item.costume.rent_price_per_day * 1.4) / 10000) * 10000)
-  }
+  const getItemDailyRent = useCallback(
+    (item: { costume: { rent_price_per_day: number; rent_price_fes?: number | null }; rentalType?: 'test' | 'fes' }) =>
+      getUnitRentPrice(item.costume, item.rentalType ?? 'fes'),
+    []
+  )
 
   // Chuyển đổi gói thuê Test / Fes trực tiếp trong giỏ
   const handleToggleRentalType = (costumeId: string, type: 'test' | 'fes') => {
     const item = items.find((i) => i.costume.id === costumeId)
     if (!item) return
-    const dailyRate = type === 'test'
-      ? item.costume.rent_price_per_day
-      : (item.costume.rent_price_fes ?? Math.round((item.costume.rent_price_per_day * 1.4) / 10000) * 10000)
+    const dailyRate = getUnitRentPrice(item.costume, type)
     const days = item.rentalDays || 1
     updateItem(costumeId, {
       rentalType: type,
@@ -147,7 +159,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   // Cập nhật phương thức giao hàng
   const handleShippingChange = (method: ShippingMethod) => {
     setShippingMethod(method)
-    const fee = method === 'self_pickup' ? 0 : 35000
+    const fee = method === 'self_pickup' ? 0 : STANDARD_SHIPPING_FEE
     // Cập nhật shippingFee cho tất cả item
     items.forEach((item) => {
       updateItem(item.costume.id, {
@@ -164,14 +176,14 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
       return sum + (i.startDate && i.endDate ? i.totalRentFee : dailyRate)
     }, 0)
     const deposit = items.reduce((sum, i) => sum + i.depositFee, 0)
-    const shipping = shippingMethod === 'self_pickup' ? 0 : 35000
+    const shipping = shippingMethod === 'self_pickup' ? 0 : STANDARD_SHIPPING_FEE
     return {
       totalRent: rent,
       totalDeposit: deposit,
       totalShipping: shipping,
       grandTotal: rent + deposit + shipping,
     }
-  }, [items, shippingMethod])
+  }, [items, shippingMethod, getItemDailyRent])
 
   const router = useRouter()
 
@@ -210,15 +222,16 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     setErrorMsg(null)
 
     try {
-      // Đặt từng booking trong giỏ
-      for (const item of items) {
+      // Đặt từng booking trong giỏ (chỉ tính phí ship 1 lần cho đơn đầu tiên)
+      for (let idx = 0; idx < items.length; idx += 1) {
+        const item = items[idx]
         const result = await createBooking({
           costume_id: item.costume.id,
           start_date: item.startDate,
           end_date: item.endDate,
           shipping_method: shippingMethod,
           shipping_address: shippingAddress.trim() || undefined,
-          shippingFee: shippingMethod === 'self_pickup' ? 0 : 35000,
+          shippingFee: idx === 0 && shippingMethod !== 'self_pickup' ? STANDARD_SHIPPING_FEE : 0,
           guest_name: recipientName.trim() || undefined,
           guest_phone: recipientPhone.trim() || undefined,
           rental_type: item.rentalType || 'fes',
@@ -230,16 +243,14 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           return
         }
       }
-    } catch {
-      // Fallback
-    }
 
-    // Luôn hoàn tất sandbox demo flow
-    setTimeout(() => {
       setIsProcessing(false)
       setPaymentSuccess(true)
       clearCart()
-    }, 1200)
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Đã xảy ra lỗi khi tạo đơn đặt thuê.')
+      setIsProcessing(false)
+    }
   }
 
   return (
@@ -304,7 +315,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   setStep('cart')
                   onClose()
                 }}
-                className="clay-pill-primary mt-4 px-6 py-3 rounded-control text-ink font-black text-xs"
+                className="clay-pill-primary mt-4 px-6 py-3 rounded-control font-black text-xs"
               >
                 Tiếp tục xem trang phục
               </button>
@@ -328,12 +339,12 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
                 return (
                   <div key={item.costume.id} className="clay-surface rounded-control p-3.5 flex gap-3.5 items-start">
-                    <div className="clay-inset-well relative w-16 h-20 rounded-control overflow-hidden shrink-0 bg-ground">
+                    <div className="clay-media-frame relative w-16 h-20 rounded-media overflow-hidden shrink-0">
                       <SmartImage
                         src={item.costume.image_urls[0]}
                         alt={item.costume.name}
                         fill
-                        className="object-cover"
+                        className="object-contain p-0.5"
                       />
                     </div>
                     <div className="flex-1 min-w-0 space-y-1">
@@ -342,7 +353,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                           🌸 {item.costume.character}
                         </span>
                         {item.costume.brand && (
-                          <span className="clay-cushion-lavender text-[9px] font-bold px-2 py-0.5 rounded-full text-ink">
+                          <span className="clay-cushion-lavender text-[9px] font-bold px-2 py-0.5 rounded-control text-ink">
                             🏷️ {item.costume.brand}
                           </span>
                         )}
@@ -489,7 +500,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       }`}
                     >
                       <div className="text-[11px] leading-tight font-black">{method.label}</div>
-                      <div className="text-[10px] text-ink-secondary mt-0.5">{method.fee}</div>
+                      <div className={`text-[10px] mt-0.5 ${shippingMethod === method.id ? 'text-white/90' : 'text-ink-secondary'}`}>{method.fee}</div>
                     </button>
                   ))}
                 </div>
@@ -594,7 +605,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             {step === 'cart' ? (
               <button
                 onClick={handleProceedToCheckout}
-                className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm flex items-center justify-center gap-2"
+                className="clay-pill-primary w-full py-4 px-6 rounded-control font-black text-sm flex items-center justify-center gap-2"
               >
                 <span>Tiến hành chọn ngày & Đặt lịch xinh ➔</span>
               </button>
@@ -602,11 +613,11 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               <button
                 onClick={handleCheckoutVNPay}
                 disabled={isProcessing}
-                className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                className="clay-pill-primary w-full py-4 px-6 rounded-control font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {isProcessing ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-ink border-t-transparent rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     <span>Đang kết nối cổng VNPay...</span>
                   </>
                 ) : (

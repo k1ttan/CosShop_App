@@ -186,7 +186,7 @@ export function ProductReviews({
               <span className="text-xs font-black text-accent uppercase tracking-wider flex items-center gap-1.5">
                 <span>✨</span> Viết đánh giá của bạn:
               </span>
-              <span className="text-[11px] font-bold text-ink bg-surface-support px-2.5 py-0.5 rounded-full shadow-xs">
+              <span className="text-[11px] font-bold text-ink bg-surface-support px-2.5 py-0.5 rounded-control shadow-xs">
                 ✓ Đã xác thực đơn thuê thành công
               </span>
             </div>
@@ -288,12 +288,12 @@ export function ProductReviews({
               {images.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   {images.map((imgUrl, idx) => (
-                    <div key={idx} className="clay-inset-well relative w-16 h-16 rounded-control overflow-hidden">
-                      <Image src={imgUrl} alt={`Feedback ${idx + 1}`} fill className="object-cover" />
+                    <div key={idx} className="clay-media-frame relative w-16 h-16 rounded-media overflow-hidden">
+                      <Image src={imgUrl} alt={`Feedback ${idx + 1}`} fill className="object-contain p-0.5" />
                       <button
                         type="button"
                         onClick={() => handleRemoveImage(idx)}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center text-[10px] font-black hover:bg-black"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-control bg-black/70 text-white flex items-center justify-center text-[10px] font-black hover:bg-black"
                       >
                         ✕
                       </button>
@@ -353,7 +353,7 @@ export function ProductReviews({
                         <span className="text-xs sm:text-sm font-black text-ink">
                           {rev.author_name}
                         </span>
-                        <span className="text-[10px] font-bold text-ink bg-surface-support px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold text-ink bg-surface-support px-2 py-0.5 rounded-control">
                           ✓ Đã thuê thực tế
                         </span>
                       </div>
@@ -389,13 +389,13 @@ export function ProductReviews({
                     {rev.images.map((img, idx) => (
                       <div
                         key={idx}
-                        className="clay-inset-well relative w-20 h-20 sm:w-24 sm:h-24 rounded-control overflow-hidden cursor-pointer group"
+                        className="clay-media-frame relative w-20 h-20 sm:w-24 sm:h-24 rounded-media overflow-hidden cursor-pointer group"
                       >
                         <Image
                           src={img}
                           alt="Feedback photo"
                           fill
-                          className="object-cover group-hover:scale-110 transition-transform duration-300"
+                          className="object-contain p-0.5 group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
                     ))}

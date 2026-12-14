@@ -577,7 +577,7 @@ export function AdminSection({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl">🛡️</span>
-              <h2 className="font-serif font-black text-xl text-ink">
+              <h2 className="font-sans font-black text-xl text-ink">
                 Trung Tâm Điều Hành Quản Trị
               </h2>
             </div>
@@ -618,10 +618,10 @@ export function AdminSection({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`px-4 py-2 rounded-pill transition-all ${
+              className={`px-4 py-2 rounded-control transition-all ${
                 activeTab === tab.id
-                  ? 'clay-pill-primary text-ink'
-                  : 'clay-pill-secondary text-ink-secondary hover:text-ink'
+                  ? 'clay-pill-primary'
+                  : 'clay-pill-secondary'
               }`}
             >
               {tab.label}
@@ -646,7 +646,7 @@ export function AdminSection({
           <div className="space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <div>
-                <h3 className="font-serif font-black text-base text-ink">
+                <h3 className="font-sans font-black text-base text-ink">
                   Kho Trang Phục ({costumes.length} bộ)
                 </h3>
                 <p className="text-xs text-ink-secondary font-medium">
@@ -685,7 +685,7 @@ export function AdminSection({
                   <div className="space-y-3">
                     <div className="flex justify-between items-start gap-2">
                       <div>
-                        <h4 className="font-serif font-black text-base text-ink">
+                        <h4 className="font-sans font-black text-base text-ink">
                           {cos.character}
                         </h4>
                         <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
@@ -1054,7 +1054,7 @@ export function AdminSection({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
-              <h3 className="font-serif font-black text-lg text-zinc-900 dark:text-zinc-100">
+              <h3 className="font-sans font-black text-lg text-zinc-900 dark:text-zinc-100">
                 {editingCostumeId ? '✏️ Chỉnh Sửa Trang Phục' : '➕ Thêm Trang Phục Mới'}
               </h3>
               <button
@@ -1259,12 +1259,12 @@ export function AdminSection({
                       .map((url, idx) => (
                         <div
                           key={idx}
-                          className="relative aspect-[3/4] rounded overflow-hidden border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 group"
+                          className="relative aspect-[3/4] rounded-media overflow-hidden clay-media-frame group"
                         >
                           <img
                             src={url}
                             alt={`Preview ${idx + 1}`}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain p-0.5"
                           />
                           {idx === 0 && (
                             <span className="absolute top-1 left-1 bg-purple-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow">
@@ -1334,7 +1334,7 @@ export function AdminSection({
       {/* ── SHIPPING MODAL (NHẬP MÃ VẬN ĐƠN BÊN THỨ 3) ── */}
       {shippingTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setShippingTarget(null)}
         >
           <div
@@ -1346,7 +1346,7 @@ export function AdminSection({
               <div className="flex items-center gap-2">
                 <span className="text-xl">🚚</span>
                 <div>
-                  <h3 className="font-serif font-black text-base text-zinc-900 dark:text-zinc-100">
+                  <h3 className="font-sans font-black text-base text-zinc-900 dark:text-zinc-100">
                     Cập Nhật Đang Giao Hàng
                   </h3>
                   <p className="text-[11px] text-zinc-500 font-bold">
@@ -1477,7 +1477,7 @@ export function AdminSection({
       {/* ── VIEW RECEIVED PROOF PHOTOS MODAL ── */}
       {viewProofBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setViewProofBooking(null)}
         >
           <div
@@ -1488,7 +1488,7 @@ export function AdminSection({
               <div className="flex items-center gap-2">
                 <span className="text-xl">📸</span>
                 <div>
-                  <h3 className="font-serif font-black text-base text-zinc-900 dark:text-zinc-100">
+                  <h3 className="font-sans font-black text-base text-zinc-900 dark:text-zinc-100">
                     Ảnh Bằng Chứng Khách Nhận Đồ Lúc Mở Hộp
                   </h3>
                   <p className="text-[11px] text-zinc-500 font-bold">
@@ -1533,12 +1533,12 @@ export function AdminSection({
                     href={imgUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="relative aspect-[3/4] rounded-xl overflow-hidden border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 group shadow-xs"
+                    className="relative aspect-[3/4] rounded-media overflow-hidden clay-media-frame group shadow-xs"
                   >
                     <img
                       src={imgUrl}
                       alt={`Proof ${idx + 1}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      className="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform"
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold">
                       Phóng to ↗

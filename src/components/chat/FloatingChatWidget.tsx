@@ -313,7 +313,7 @@ export function FloatingChatWidget() {
       <div className="fixed bottom-20 md:bottom-6 right-5 md:right-6 z-50 select-none">
         <button
           onClick={handleToggleClick}
-          className="relative w-14 h-14 clay-pill-primary flex items-center justify-center transition-all duration-300 hover:scale-108 active:scale-95 shadow-xl text-ink"
+          className="relative w-14 h-14 clay-pill-primary flex items-center justify-center transition-all duration-300 shadow-xl"
           aria-label="Mở hộp chat tư vấn"
         >
           {isOpen ? (
@@ -333,7 +333,7 @@ export function FloatingChatWidget() {
 
           {/* Huy hiệu số tin nhắn chưa đọc */}
           {unreadCount > 0 && !isOpen && (
-            <span className="absolute -top-1 -right-1 clay-cushion-pink text-ink text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md animate-pulse">
+            <span className="absolute -top-1 -right-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md animate-pulse">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -361,7 +361,7 @@ export function FloatingChatWidget() {
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-zinc-800 rounded-full"></span>
               </div>
               <div>
-                <h3 className="font-serif font-black text-sm tracking-wide leading-tight text-ink">CosRent Support</h3>
+                <h3 className="font-sans font-black text-sm tracking-wide leading-tight text-ink">CosRent Support</h3>
                 <span className="text-[11px] text-ink-secondary flex items-center gap-1 font-semibold">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   Trực tuyến tư vấn
@@ -373,7 +373,7 @@ export function FloatingChatWidget() {
               {/* Nút Thu nhỏ trên PC */}
               <button
                 onClick={minimizeChat}
-                className="hidden md:inline-flex p-1.5 rounded-pill clay-pill-secondary text-ink-secondary hover:text-ink transition-colors"
+                className="hidden md:inline-flex p-1.5 rounded-control clay-pill-secondary text-ink-secondary hover:text-ink transition-colors"
                 title="Thu nhỏ"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -384,7 +384,7 @@ export function FloatingChatWidget() {
               {/* Nút Đóng */}
               <button
                 onClick={closeChat}
-                className="p-1.5 rounded-pill clay-pill-secondary text-ink-secondary hover:text-ink transition-colors"
+                className="p-1.5 rounded-control clay-pill-secondary text-ink-secondary hover:text-ink transition-colors"
                 title="Đóng chat"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -403,7 +403,7 @@ export function FloatingChatWidget() {
                   <img
                     src={activeContext.image}
                     alt={activeContext.title}
-                    className="w-7 h-9 object-cover rounded-control shrink-0 clay-inset-well"
+                    className="w-8 h-10 object-contain rounded-media shrink-0 clay-media-frame p-0.5"
                   />
                 )}
                 <div className="truncate">
@@ -437,7 +437,7 @@ export function FloatingChatWidget() {
                 <div className="w-16 h-16 rounded-full clay-cushion-pink flex items-center justify-center text-2xl mb-3 shadow-inner">
                   💬
                 </div>
-                <h4 className="font-serif font-black text-sm text-ink">
+                <h4 className="font-sans font-black text-sm text-ink">
                   Chào mừng bạn đến CosRent!
                 </h4>
                 <p className="text-xs text-ink-secondary mt-1 max-w-[240px] font-medium">
@@ -500,9 +500,9 @@ export function FloatingChatWidget() {
               {imagePreviews.length > 0 && (
                 <div className="flex gap-2 mb-2 p-1 overflow-x-auto">
                   {imagePreviews.map((preview, idx) => (
-                    <div key={idx} className="relative w-14 h-14 shrink-0 rounded-control overflow-hidden clay-surface">
+                    <div key={idx} className="relative w-14 h-14 shrink-0 rounded-media overflow-hidden clay-media-frame">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={preview} alt="Xem trước" className="w-full h-full object-cover" />
+                      <img src={preview} alt="Xem trước" className="w-full h-full object-contain" />
                       <button
                         onClick={() => handleRemoveImage(idx)}
                         className="absolute top-0.5 right-0.5 w-4 h-4 bg-black/60 text-white rounded-full flex items-center justify-center text-[10px]"
@@ -560,11 +560,11 @@ export function FloatingChatWidget() {
                 <button
                   onClick={handleSend}
                   disabled={isSending || (!inputText.trim() && selectedImages.length === 0)}
-                  className="p-2.5 clay-pill-primary text-ink transition-opacity disabled:opacity-40 flex items-center justify-center shrink-0"
+                  className="p-2.5 clay-pill-primary transition-opacity disabled:opacity-40 flex items-center justify-center shrink-0"
                   aria-label="Gửi tin nhắn"
                 >
                   {isSending ? (
-                    <div className="w-4 h-4 border-2 border-ink border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
                     <svg className="w-4 h-4 transform rotate-45 -mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path
@@ -587,7 +587,7 @@ export function FloatingChatWidget() {
       {/* ──────────────────────────────────────────────────────────── */}
       {showLoginPrompt && (
         <div
-          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShowLoginPrompt(false)}
         >
           <div
@@ -597,7 +597,7 @@ export function FloatingChatWidget() {
             <div className="w-14 h-14 rounded-full clay-cushion-pink text-ink mx-auto flex items-center justify-center text-2xl mb-4">
               💬
             </div>
-            <h3 className="font-serif font-black text-base text-ink">
+            <h3 className="font-sans font-black text-base text-ink">
               Trò chuyện cùng Shop CosRent
             </h3>
             <p className="text-xs text-ink-secondary mt-2 leading-relaxed font-medium">
@@ -616,7 +616,7 @@ export function FloatingChatWidget() {
                   closeChat()
                   router.push('/login?redirect=' + encodeURIComponent(window.location.pathname))
                 }}
-                className="flex-1 py-2.5 text-xs font-black clay-pill-primary text-ink"
+                className="flex-1 py-2.5 text-xs font-black clay-pill-primary"
               >
                 Đăng nhập ngay
               </button>

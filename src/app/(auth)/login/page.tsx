@@ -28,6 +28,10 @@ function LoginForm() {
         return
       }
 
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('cosrent-auth-change'))
+      }
+
       if (res.isAdmin && redirect === '/') {
         router.push('/dashboard')
       } else {
@@ -48,7 +52,7 @@ function LoginForm() {
             <span className="text-2xl font-bold">👘</span>
           </div>
           <div>
-            <span className="font-serif font-black text-2xl tracking-tight text-ink">
+            <span className="font-sans font-black text-2xl tracking-tight text-ink">
               CosRent
             </span>
             <span className="block text-[11px] font-black tracking-wider text-accent uppercase -mt-0.5">
@@ -56,7 +60,7 @@ function LoginForm() {
             </span>
           </div>
         </Link>
-        <h2 className="text-center font-serif text-2xl font-black tracking-tight text-ink uppercase">
+        <h2 className="text-center font-sans text-2xl font-black tracking-tight text-ink uppercase">
           Đăng nhập hệ thống
         </h2>
         <p className="mt-2 text-center text-xs font-medium text-ink-secondary">

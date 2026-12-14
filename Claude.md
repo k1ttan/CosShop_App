@@ -66,8 +66,8 @@
 ## 3. KIẾN TRÚC CÔNG NGHỆ & HẠ TẦNG
 - **Frontend Framework:** Next.js 15+ (App Router, Server Actions, Route Handlers, React 19).
 - **Ngôn ngữ:** TypeScript 5.x ở chế độ `strict: true` (không sử dụng `any`).
-- **Styling & Theme:** Tailwind CSS. Hệ thống màu linh hoạt hỗ trợ cả Dark Mode (`#141118`, `#1f1a24`) và Light Mode Pastel Sakura (`#fff5f7`, `#ffffff`, hồng rose, tím soft).
-- **Typography:** Font `Be Vietnam Pro` (chữ nội dung tiếng Việt chuẩn mực) & `Playfair Display` (font tiêu đề trang trọng).
+- **Styling & Theme:** Tailwind CSS theo chuẩn **Anti-Glare Claymorphism Dual-Mode** (xem chi tiết token tại [`globals.css`](file:///d:/Work/Cos-app/src/app/globals.css)). Light Mode dùng mặt sàn dịu `#e9ecf3`, thẻ `#f8f9fc` viền `#d5dce8`, nút chính tách biệt `#db2777` (hover `#be185d`, chữ trắng), nút phụ `#e2e8f0` (hover `#cbd5e1`), bo góc gọn `10px` cho nút/tin nhắn (`--dp-radius-control`) và `6px` cho khung ảnh (`--dp-radius-media`); Dark Mode dùng mặt sàn `#11131c` và thẻ `#1b1f2e`.
+- **Typography:** Sử dụng duy nhất font **`Be Vietnam Pro`** (`subsets: ["latin", "vietnamese"]`, weights 400–800) kèm khử răng cưa (`antialiased`, `optimizeLegibility`) để hiển thị tiếng Việt sắc nét, đồng nhất.
 - **Database, Auth & Storage:** Supabase PostgreSQL với Row Level Security (RLS), GoTrue SSR Authentication, Supabase Storage (Buckets: `costumes`, `avatars`, `kyc-documents`).
 - **Quản lý State phía Client:** Zustand (quản lý giỏ hàng cô lập theo `userId` và lưu `localStorage`).
 - **Validation:** Zod schemas kiểm thực chặt chẽ đầu vào.
@@ -298,9 +298,12 @@ erDiagram
 
 ## 6. THIẾT KẾ GIAO DIỆN & TRẢI NGHIỆM NGƯỜI DÙNG (UI/UX GUIDELINES)
 
-### 6.1. Định hình phong cách Sakura Cute & Tương thích Sáng/Tối
-- **Giao diện Light Mode:** Nền hồng sakura phấn pastel dịu nhẹ (`#fff5f7`), thẻ bo tròn màu trắng (`#ffffff`), viền hồng hoa đào (`#fbcfe8`), các nút gradient hồng - tím mộng mơ.
-- **Giao diện Dark Mode:** Nền tối huyền bí tương phản cao (`#141118`, `#1f1a24`), không bị chói mắt, giữ sự sắc nét của các đường viền.
+### 6.1. Định hình phong cách Claymorphism Dual-Mode & Thiết kế Tối giản
+- **Giao diện Light Mode (Anti-Glare Claymorphism):** Mặt sàn xám lam dịu `#e9ecf3`, thẻ `#f8f9fc` viền `#d5dce8` (loại bỏ bóng trắng chói), nút chính `#db2777` (chữ trắng, hover `#be185d`) và nút phụ `#e2e8f0` (hover `#cbd5e1`) tách biệt hoàn toàn với thẻ và badge pastel (`#f8d4e4`, `#d1fae5`, `#e6e0f8`, `#f6e7b8`, `#d6eafb`).
+- **Giao diện Dark Mode (Dark Claymorphism):** Mặt sàn `#11131c`, khay `#1b1f2e`, đệm `#1f2436` với độ tương phản cao `#f1f5f9`.
+- **Bo góc & Hiển thị hình ảnh:** Nút bấm, input và bong bóng tin nhắn bo gọn `10px` (`--dp-radius-control`), thẻ/khay bo `14px–16px`, ảnh và khung bọc ảnh (`.clay-media-frame`) bo nhẹ `6px` (`--dp-radius-media`) và luôn hiển thị trọn vẹn 100% ảnh gốc (`object-contain` / giữ nguyên tỉ lệ gốc, không crop mất đầu/chân).
+- **Typography chuẩn tiếng Việt:** Dùng duy nhất **`Be Vietnam Pro`** (`latin` + `vietnamese`) trên toàn hệ thống, không pha font Latin riêng lẻ để tránh lệch nét/răng cưa dấu thanh tiếng Việt.
+- **Tối giản chữ hiển thị:** Hero, thẻ sản phẩm (`ProductCard`) và modal xem nhanh (`ProductQuickModal`) ưu tiên hình ảnh và con số cốt lõi (tên nhân vật, series, hãng, giá Test/Fes, cọc, số lượng bộ), loại bỏ các dòng mô tả giải thích lặp lại và `#tag` gây rối mắt.
 - **Nút chuyển đổi theme:** Tích hợp trực tiếp tại Header và thanh điều hướng dưới đáy màn hình điện thoại.
 
 ### 6.2. Mobile-First & Thanh điều hướng Bottom Bar
@@ -360,22 +363,16 @@ Giao diện trung tâm điều hành tại `/dashboard` dành riêng cho tài kh
 - **Tab 3: 🪪 Duyệt KYC:** Xem ảnh CCCD phóng to, phê duyệt hoặc từ chối kèm lý do.
 - **Tab 4: 👤 Duyệt Hồ Sơ:** Xem danh sách yêu cầu thay đổi thông tin người dùng, so sánh đối chiếu giá trị cũ ↔ mới (xem ảnh đại diện cũ và mới cạnh nhau) và duyệt/từ chối.
 
-### 6.7. Popup Chi tiết Đồ (BookingModal) & Trình phóng to ảnh Lightbox
-Tối ưu hóa toàn diện giao diện cửa sổ chi tiết đồ:
-- **Tên đồ trọn vẹn:** Loại bỏ hoàn toàn giới hạn cắt chữ (`truncate`), hiển thị đầy đủ tên nhân vật, series, tên bộ trang phục và hãng sản xuất.
-- **Khung danh sách ảnh (Photo List & Preview):** 
-  - Khung ảnh preview lớn chuẩn sắc nét.
-  - Khung danh sách thumbnail các ảnh bên dưới dạng cuộn ngang xinh xắn viền hồng pastel, bấm vào thumbnail để chuyển ảnh nhanh.
-- **Popup Lightbox Fullscreen:**
-  - Bấm vào ảnh mở trình xem ảnh kích cỡ đầy đủ (full size lightbox) nền đen mờ sang trọng.
-  - **Điều hướng ảnh trực quan:** Người dùng có thể **click vào nửa bên trái của tấm ảnh để xem ảnh trước**, hoặc **click vào nửa bên phải của tấm ảnh để xem ảnh sau**, kèm 2 nút mũi tên to `‹` và `›` cùng hỗ trợ phím mũi tên bàn phím và phím ESC.
-- **Bảng thông tin tinh gọn:** 
-  - **Loại bỏ hoàn toàn các tag `#...`** và **loại bỏ ô thông tin vùng đệm vệ sinh** rườm rà.
-  - **Làm nổi bật giá tiền:** Hiển thị 2 thẻ chọn gói thuê to rõ, sắc sảo: **🏠 Mặc Test Trong Nhà** vs **🎪 Đi Fes / Đi Shoot**. Bấm chọn gói nào thẻ đó sẽ phát sáng với viền gradient nổi bật và tick chọn, giúp khách hàng nắm rõ chi phí trước khi thêm vào giỏ.
+### 6.7. Popup Xem Nhanh (`ProductQuickModal`), Chi Tiết Đồ (`ProductDetailView`) & Lightbox
+- **Popup Xem Nhanh (`ProductQuickModal`):** Gọn trong 1 màn hình với ảnh 4:3, badge series/hãng, tên nhân vật, 2 kệ giá **Test nhà** vs **Đi Fes**, tiền cọc, số bộ còn và nút duy nhất sang trang chi tiết.
+- **Trang Chi Tiết (`/products/[id]`):**
+  - Thư viện ảnh lớn kèm dải thumbnail cuộn ngang và trình phóng to **Lightbox Fullscreen** (click nửa trái/phải ảnh, phím mũi tên và ESC).
+  - Loại bỏ hoàn toàn các `#tag` trên ảnh, giữ giao diện tinh gọn.
+  - Làm nổi bật 2 thẻ chọn gói thuê **Test nhà** vs **Đi Fes · Shoot**, hiển thị rõ tiền cọc hoàn 100%, tồn kho và ngày đệm giặt sấy, kèm bộ nút **Thêm giỏ / Thuê ngay / Nhắn shop**.
 
 ### 6.8. Tối ưu tương tác Popup (Click Outside to Close, Theme Scrollbar & Nút Back Profile)
 - **Đóng Popup khi Click ra ngoài (Click Outside Backdrop):**
-  - Áp dụng đồng bộ cho tất cả các cửa sổ popup và modal trong toàn hệ thống: `BookingModal` (Chi tiết đồ), `CartDrawer` (Giỏ hàng & Đặt lịch), `CatalogClient` (Modal chọn danh mục series), `AdminSection` (Modal tạo/sửa trang phục), `ImageCropperModal` (Modal cắt ảnh).
+  - Áp dụng đồng bộ cho tất cả các cửa sổ popup và modal trong toàn hệ thống: `ProductQuickModal` (Xem nhanh), `CartDrawer` (Giỏ hàng & Đặt lịch), `CatalogClient` (Modal chọn danh mục series), `AdminSection` (Modal tạo/sửa trang phục), `ImageCropperModal` (Modal cắt ảnh).
   - Sử dụng cơ chế sự kiện `onClick={onClose}` ở lớp nền phủ (backdrop) và `e.stopPropagation()` ở hộp thoại nội dung, cho phép người dùng chạm ra khoảng không bên ngoài để đóng cửa sổ nhanh chóng mà không bắt buộc phải bấm nút ✕.
 - **Tùy chỉnh Thanh cuộn (Custom Themed Scrollbars):**
   - Thay thế thanh cuộn mặc định thô ráp bằng thanh trượt bo tròn siêu mảnh (6px) chuẩn tone màu của ứng dụng:
@@ -464,20 +461,23 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
 ### 8.2. Danh sách thực thi Migration (Tuần tự trên Supabase SQL Editor)
-1. [`supabase/migrations/004_fix_schema_and_auth.sql`](file:///d:/Work/Cos-app/supabase/migrations/004_fix_schema_and_auth.sql) — Khởi tạo Schema đầy đủ, cấu hình RLS & sửa lỗi GoTrue Auth token NULL.
-2. [`supabase/migrations/005_costume_storage.sql`](file:///d:/Work/Cos-app/supabase/migrations/005_costume_storage.sql) — Tạo Storage Bucket `costumes` lưu hình ảnh trang phục.
-3. [`supabase/migrations/006_update_buffer_days.sql`](file:///d:/Work/Cos-app/supabase/migrations/006_update_buffer_days.sql) — Thiết lập `buffer_days` mặc định = 3 ngày giặt sấy.
-4. [`supabase/migrations/007_public_schedule_rls.sql`](file:///d:/Work/Cos-app/supabase/migrations/007_public_schedule_rls.sql) — Mở quyền RLS cho phép mọi người dùng xem chung lịch bận của trang phục theo thời gian thực.
-5. [`supabase/migrations/008_profile_changes.sql`](file:///d:/Work/Cos-app/supabase/migrations/008_profile_changes.sql) — Thêm `avatar_url` vào `profiles` + tạo bảng `profile_change_requests` và thiết lập RLS. *(Sau đó tạo bucket `avatars` dạng Public trên Supabase Dashboard)*.
-6. [`supabase/migrations/009_guest_bookings.sql`](file:///d:/Work/Cos-app/supabase/migrations/009_guest_bookings.sql) — Cho phép `user_id` mang giá trị NULL trong `bookings`, thêm cột `guest_name`, `guest_phone` và cập nhật policy RLS hỗ trợ khách vãng lai đặt đồ.
-7. [`supabase/migrations/010_brand_and_rental_types.sql`](file:///d:/Work/Cos-app/supabase/migrations/010_brand_and_rental_types.sql) — Thêm cột `brand` (Hãng sản xuất) và `rent_price_fes` (Giá thuê Fes/Shoot) vào bảng `costumes`; thêm cột `rental_type` vào bảng `bookings`.
-8. [`supabase/migrations/011_delivery_tracking_and_notifications.sql`](file:///d:/Work/Cos-app/supabase/migrations/011_delivery_tracking_and_notifications.sql) — Tối ưu quy trình giao hàng bên thứ 3: mã vận đơn, link tra cứu, thời gian giao/nhận, bằng chứng ảnh nhận hàng lúc mở hộp, bảng thông báo `notifications` In-App và bucket `booking-proofs`.
-9. [`supabase/migrations/015_realtime_chat.sql`](file:///d:/Work/Cos-app/supabase/migrations/015_realtime_chat.sql) — Hệ thống Hộp chat thời gian thực: bảng `conversations`, `chat_messages`, publication Realtime, trigger thông báo, RLS đa tầng và bucket `chat-attachments`.
+1. [`supabase/migrations/001_core_schema.sql`](file:///d:/Work/Cos-app/supabase/migrations/001_core_schema.sql) — Extensions, 7 Enums, 3 bảng lõi (`profiles`, `costumes`, `bookings`), constraints đã chuẩn hóa (`end_date >= start_date`, `booking_customer_identity`) và indexes sạch không trùng lặp.
+2. [`supabase/migrations/002_community_and_workflow.sql`](file:///d:/Work/Cos-app/supabase/migrations/002_community_and_workflow.sql) — Các bảng nghiệp vụ bổ trợ (`profile_change_requests` với FK duy nhất tới `public.profiles`, `notifications`, `reviews`, `conversations`, `chat_messages`) và indexes tối ưu.
+3. [`supabase/migrations/003_functions_and_triggers.sql`](file:///d:/Work/Cos-app/supabase/migrations/003_functions_and_triggers.sql) — Hàm `is_current_user_admin()`, trigger `handle_new_user`, trigger bảo vệ trường đặc quyền `protect_profile_privileged_fields`, trigger chat `handle_new_chat_message`, hàm `check_booking_availability` (buffer 2 chiều) và `update_overdue_bookings` (phân biệt gói `test`/`fes`).
+4. [`supabase/migrations/004_rls_policies.sql`](file:///d:/Work/Cos-app/supabase/migrations/004_rls_policies.sql) — Row Level Security (RLS) chuẩn hóa toàn bộ 8 bảng (thống nhất `is_current_user_admin()`, siết quyền insert `notifications`, cho phép user xác nhận nhận hàng `shipping`).
+5. [`supabase/migrations/005_storage_and_realtime.sql`](file:///d:/Work/Cos-app/supabase/migrations/005_storage_and_realtime.sql) — Storage Buckets (`costumes`, `avatars`, `booking-proofs`, `chat-attachments`, `kyc-documents` private), Storage RLS (chỉ Admin sửa/xóa `costumes`) và Realtime Publication (`chat_messages`, `conversations`, `notifications`).
+6. [`supabase/seed.sql`](file:///d:/Work/Cos-app/supabase/seed.sql) — Dữ liệu mẫu kiểm thử (3 tài khoản, 8 trang phục, đơn thuê, review, hội thoại, thông báo) tách riêng, chạy idempotent.
+
+> **Chạy nhanh 1 lần (Dev/Test mới hoàn toàn):** Thực thi file gộp [`supabase/full_schema_local_test.sql`](file:///d:/Work/Cos-app/supabase/full_schema_local_test.sql) (bao gồm đầy đủ `001`–`005` + `seed.sql`).
 
 ### 8.3. Tài khoản mẫu kiểm thử (Mật khẩu: `123456`)
 - **Admin:** `admin@cosrent.vn` (`is_admin = TRUE`, `kyc_status = verified`)
 - **User đã duyệt KYC:** `user1@cosrent.vn` (`kyc_status = verified`)
 - **User đang chờ KYC:** `user2@cosrent.vn` (`kyc_status = pending`)
+
+### 8.4. Nâng cấp Database Supabase hiện có (Không mất dữ liệu)
+Nếu project Supabase đã có bảng & dữ liệu từ trước, dán toàn bộ script idempotent sau vào **Supabase Dashboard → SQL Editor → Run** để đồng bộ tối ưu schema, index, trigger, RPC, RLS, Storage và Realtime:
+- [`supabase/upgrade_existing_supabase.sql`](file:///d:/Work/Cos-app/supabase/upgrade_existing_supabase.sql) — Bổ sung cột/ràng buộc còn thiếu, xóa index & policy cũ trùng lặp, cập nhật `check_booking_availability` (buffer 2 chiều), `update_overdue_bookings` (theo `rental_type`), trigger bảo vệ trường đặc quyền `protect_profile_privileged_fields` và `NOTIFY pgrst, 'reload schema'`.
 
 ---
 

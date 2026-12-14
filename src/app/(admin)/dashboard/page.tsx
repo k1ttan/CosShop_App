@@ -70,7 +70,7 @@ export default async function DashboardPage() {
               </span>
               <span className="text-xs text-ink-secondary font-bold">{user.email}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-black tracking-tight text-ink mt-2">
+            <h1 className="text-2xl sm:text-3xl font-sans font-black tracking-tight text-ink mt-2">
               Bảng Quản Trị Hệ Thống CosRent
             </h1>
           </div>

@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCartStore } from '@/store/useCartStore'
-import { formatVND, calcChargeableRentalDays } from '@/lib/utils/helpers'
+import { formatVND, calcChargeableRentalDays, getUnitRentPrice, STANDARD_SHIPPING_FEE } from '@/lib/utils/helpers'
 import { createBooking } from '@/lib/supabase/actions'
 import { ScheduleView, BookingInterval } from '@/components/booking/ScheduleView'
 import { ShippingMethod } from '@/types/database'
@@ -102,30 +102,45 @@ export function CheckoutClient() {
     }
   }, [items, selectedCostumeId])
 
-  // 4. Fetch bookings data cho các trang phục trong đơn
+  const costumeIdsKey = useMemo(
+    () => Array.from(new Set(items.map((i) => i.costume.id))).sort().join(','),
+    [items]
+  )
+
+  // 4. Fetch bookings data cho các trang phục trong đơn (song song, chỉ gọi khi danh sách đồ thay đổi)
   useEffect(() => {
-    if (items.length === 0) return
+    if (!costumeIdsKey) return
+
+    let cancelled = false
+    const uniqueIds = costumeIdsKey.split(',')
 
     async function fetchAllBookings() {
       setIsLoadingBookings(true)
       const map: Record<string, BookingInterval[]> = {}
-      for (const item of items) {
-        try {
-          const res = await fetch(`/api/costumes/${item.costume.id}/bookings`, { cache: 'no-store' })
-          const data = await res.json()
-          if (data.bookings) {
-            map[item.costume.id] = data.bookings
+      await Promise.all(
+        uniqueIds.map(async (costumeId) => {
+          try {
+            const res = await fetch(`/api/costumes/${costumeId}/bookings`, { cache: 'no-store' })
+            const data = await res.json()
+            if (data.bookings) {
+              map[costumeId] = data.bookings
+            }
+          } catch (e) {
+            console.error('Error fetching bookings:', e)
           }
-        } catch (e) {
-          console.error('Error fetching bookings:', e)
-        }
+        })
+      )
+      if (!cancelled) {
+        setCostumeBookingsMap(map)
+        setIsLoadingBookings(false)
       }
-      setCostumeBookingsMap(map)
-      setIsLoadingBookings(false)
     }
 
-    fetchAllBookings()
-  }, [items])
+    void fetchAllBookings()
+    return () => {
+      cancelled = true
+    }
+  }, [costumeIdsKey])
 
   // Active item đang chọn lịch
   const activeItem = useMemo(
@@ -133,15 +148,10 @@ export function CheckoutClient() {
     [items, selectedCostumeId]
   )
 
-  const getItemDailyRent = useCallback((item: (typeof items)[0]) => {
-    if (item.rentalType === 'test') {
-      return item.costume.rent_price_per_day
-    }
-    return (
-      item.costume.rent_price_fes ??
-      Math.round((item.costume.rent_price_per_day * 1.4) / 10000) * 10000
-    )
-  }, [])
+  const getItemDailyRent = useCallback(
+    (item: (typeof items)[0]) => getUnitRentPrice(item.costume, item.rentalType ?? 'fes'),
+    []
+  )
 
   // Chọn khoảng ngày thuê cho active item
   const handleSelectDateRange = (start: string, end: string) => {
@@ -163,7 +173,7 @@ export function CheckoutClient() {
   // Chuyển đổi phương thức giao hàng
   const handleShippingChange = (method: ShippingMethod) => {
     setShippingMethod(method)
-    const fee = method === 'self_pickup' ? 0 : 35000
+    const fee = method === 'self_pickup' ? 0 : STANDARD_SHIPPING_FEE
     items.forEach((item) => {
       updateItem(item.costume.id, {
         shippingMethod: method,
@@ -176,9 +186,7 @@ export function CheckoutClient() {
   const handleToggleRentalType = (costumeId: string, type: 'test' | 'fes') => {
     const item = items.find((i) => i.costume.id === costumeId)
     if (!item) return
-    const dailyRate = type === 'test'
-      ? item.costume.rent_price_per_day
-      : (item.costume.rent_price_fes ?? Math.round((item.costume.rent_price_per_day * 1.4) / 10000) * 10000)
+    const dailyRate = getUnitRentPrice(item.costume, type)
     const days = item.rentalDays || 1
     updateItem(costumeId, {
       rentalType: type,
@@ -236,14 +244,15 @@ export function CheckoutClient() {
     const newBookingIds: string[] = []
 
     try {
-      for (const item of items) {
+      for (let idx = 0; idx < items.length; idx += 1) {
+        const item = items[idx]
         const result = await createBooking({
           costume_id: item.costume.id,
           start_date: item.startDate,
           end_date: item.endDate,
           shipping_method: shippingMethod,
           shipping_address: shippingAddress.trim() || undefined,
-          shippingFee: shippingMethod === 'self_pickup' ? 0 : 35000,
+          shippingFee: idx === 0 && shippingMethod !== 'self_pickup' ? STANDARD_SHIPPING_FEE : 0,
           guest_name: recipientName.trim() || undefined,
           guest_phone: recipientPhone.trim() || undefined,
           rental_type: item.rentalType || 'fes',
@@ -259,15 +268,14 @@ export function CheckoutClient() {
           newBookingIds.push(result.bookingId)
         }
       }
-    } catch {
-      // Fallback
-    }
 
-    setTimeout(() => {
       setIsProcessing(false)
       setPaymentSuccess(true)
       clearCart()
-    }, 1200)
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Đã xảy ra lỗi khi tạo đơn đặt thuê.')
+      setIsProcessing(false)
+    }
   }
 
   // MÀN HÌNH THÀNH CÔNG SAU KHI ĐẶT HÀNG
@@ -323,14 +331,14 @@ export function CheckoutClient() {
           {loggedInUser ? (
             <Link
               href="/profile/bookings"
-              className="clay-pill-primary w-full sm:w-auto px-6 py-3.5 rounded-control text-ink font-black text-xs"
+              className="clay-pill-primary w-full sm:w-auto px-6 py-3.5 rounded-control font-black text-xs"
             >
               Xem đơn hàng của tôi ➔
             </Link>
           ) : (
             <Link
               href="/tracking"
-              className="clay-pill-primary w-full sm:w-auto px-6 py-3.5 rounded-control text-ink font-black text-xs"
+              className="clay-pill-primary w-full sm:w-auto px-6 py-3.5 rounded-control font-black text-xs"
             >
               Tra cứu tiến trình đơn hàng ➔
             </Link>
@@ -338,7 +346,7 @@ export function CheckoutClient() {
 
           <Link
             href="/"
-            className="clay-pill-secondary w-full sm:w-auto px-6 py-3.5 rounded-control text-ink font-black text-xs"
+            className="clay-pill-secondary w-full sm:w-auto px-6 py-3.5 rounded-control font-black text-xs"
           >
             Về trang chủ
           </Link>
@@ -361,7 +369,7 @@ export function CheckoutClient() {
         <div className="pt-2">
           <Link
             href="/"
-            className="clay-pill-primary inline-flex items-center gap-2 px-6 py-3.5 rounded-control text-ink font-black text-xs"
+            className="clay-pill-primary inline-flex items-center gap-2 px-6 py-3.5 rounded-control font-black text-xs"
           >
             <span>Khám phá trang phục ngay</span>
             <span>➔</span>
@@ -384,7 +392,7 @@ export function CheckoutClient() {
           <div className="flex items-center gap-2 text-xs font-bold text-ink-secondary">
             <span className="text-accent font-bold">1. Chọn đồ</span>
             <span>➔</span>
-            <span className="clay-pill-primary px-3 py-1 rounded-control text-ink text-[11px] font-black">2. Lịch & Vận chuyển</span>
+            <span className="clay-pill-primary px-3 py-1 rounded-control text-[11px] font-black">2. Lịch & Vận chuyển</span>
             <span>➔</span>
             <span>3. Hoàn tất</span>
           </div>
@@ -484,7 +492,7 @@ export function CheckoutClient() {
                         activeItem.rentalType === 'test' ? 'fes' : 'test'
                       )
                     }
-                    className="clay-pill-primary text-[11px] font-black px-3 py-1 rounded-control text-ink"
+                    className="clay-pill-primary text-[11px] font-black px-3 py-1 rounded-control"
                   >
                     {activeItem.rentalType === 'test' ? '🏠 Mặc Test' : '🎪 Đi Fes'} (Đổi)
                   </button>
@@ -541,7 +549,7 @@ export function CheckoutClient() {
                 >
                   <span className="text-sm block mb-0.5">🏪</span>
                   <span className="text-xs block font-black">Tự lấy tại Shop</span>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Miễn phí (0đ)</span>
+                  <span className={`text-[10px] font-bold ${shippingMethod === 'self_pickup' ? 'text-white/90' : 'text-emerald-600 dark:text-emerald-400'}`}>Miễn phí (0đ)</span>
                 </button>
 
                 <button
@@ -555,7 +563,7 @@ export function CheckoutClient() {
                 >
                   <span className="text-sm block mb-0.5">🛵</span>
                   <span className="text-xs block font-black">Shop giao tận nơi</span>
-                  <span className="text-[10px] text-ink-secondary font-bold">+35.000đ</span>
+                  <span className={`text-[10px] font-bold ${shippingMethod === 'shop_delivery' ? 'text-white/90' : 'text-ink-secondary'}`}>+35.000đ</span>
                 </button>
 
                 <button
@@ -569,7 +577,7 @@ export function CheckoutClient() {
                 >
                   <span className="text-sm block mb-0.5">📦</span>
                   <span className="text-xs block font-black">Bưu điện GHN/GHTK</span>
-                  <span className="text-[10px] text-ink-secondary font-bold">+35.000đ</span>
+                  <span className={`text-[10px] font-bold ${shippingMethod === 'third_party_courier' ? 'text-white/90' : 'text-ink-secondary'}`}>+35.000đ</span>
                 </button>
               </div>
             </div>
@@ -657,12 +665,12 @@ export function CheckoutClient() {
                     key={item.costume.id}
                     className="clay-surface p-3.5 rounded-control flex items-center gap-3 relative group"
                   >
-                    <div className="clay-inset-well relative w-14 h-14 rounded-control overflow-hidden shrink-0 bg-ground">
+                    <div className="clay-media-frame relative w-14 h-14 rounded-media overflow-hidden shrink-0">
                       <Image
                         src={item.costume.image_urls[0] || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800'}
                         alt={item.costume.name}
                         fill
-                        className="object-cover"
+                        className="object-contain p-0.5"
                       />
                     </div>
 
@@ -738,7 +746,7 @@ export function CheckoutClient() {
                 type="button"
                 onClick={handleConfirmOrder}
                 disabled={isProcessing}
-                className="clay-pill-primary w-full py-4 px-6 rounded-control text-ink font-black text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                className="clay-pill-primary w-full py-4 px-6 rounded-control font-black text-sm flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isProcessing ? (
                   <span>Đang xử lý tạo đơn...</span>

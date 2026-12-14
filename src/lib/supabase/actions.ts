@@ -6,9 +6,17 @@
  */
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireAdminUser } from '@/lib/supabase/auth-helpers'
 import { checkBookingOverlap, checkUserActiveBookingLimit, checkKycStatus } from '@/lib/utils/booking-logic'
 import type { CreateBookingPayload, Notification, BookingWithDetails } from '@/types/database'
 import { evaluatePasswordStrength } from '@/lib/validations/password'
+import {
+  calcChargeableRentalDays,
+  getUnitRentPrice,
+  isValidBookingTransition,
+  parseLocalDate,
+  STANDARD_SHIPPING_FEE,
+} from '@/lib/utils/helpers'
 import { revalidatePath } from 'next/cache'
 
 // ──────────────────────────────────────────────
@@ -119,19 +127,33 @@ export interface CreateBookingResult {
   vnpayUrl?: string
 }
 
-import { calcChargeableRentalDays } from '@/lib/utils/helpers'
-
-/**
- * Tạo đơn đặt thuê mới sau khi xác nhận checkout
- * Hỗ trợ cả User đăng nhập và Khách vãng lai (Guest):
- * - Nếu đã đăng nhập: Kiểm tra KYC (nếu bắt buộc) & giới hạn 3 đơn active.
- * - Nếu là khách vãng lai: Yêu cầu bắt buộc Họ tên & Số điện thoại, không cần KYC.
- * - Logic tính tiền thuê: Loại trừ ngày nhận và ngày trả đồ (calcChargeableRentalDays).
- */
 export async function createBooking(
   payload: CreateBookingPayload & { shippingFee: number }
 ): Promise<CreateBookingResult> {
   const supabase = await createClient()
+
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/
+  if (!datePattern.test(payload.start_date) || !datePattern.test(payload.end_date)) {
+    return { success: false, error: 'Định dạng ngày nhận/trả không hợp lệ.' }
+  }
+
+  const startObj = parseLocalDate(payload.start_date)
+  const endObj = parseLocalDate(payload.end_date)
+  const todayLocal = new Date()
+  todayLocal.setHours(0, 0, 0, 0)
+
+  if (Number.isNaN(startObj.getTime()) || Number.isNaN(endObj.getTime())) {
+    return { success: false, error: 'Ngày nhận hoặc ngày trả không hợp lệ.' }
+  }
+  if (startObj < todayLocal) {
+    return { success: false, error: 'Ngày nhận đồ không thể nằm trong quá khứ.' }
+  }
+  if (endObj < startObj) {
+    return { success: false, error: 'Ngày trả đồ không thể trước ngày nhận đồ.' }
+  }
+  if (payload.shipping_method !== 'self_pickup' && !payload.shipping_address?.trim()) {
+    return { success: false, error: 'Vui lòng nhập địa chỉ giao nhận đồ.' }
+  }
 
   // Kiểm tra user hiện tại
   const {
@@ -191,15 +213,19 @@ export async function createBooking(
 
   // Xác định đơn giá theo gói thuê: 'fes' (Fes/Shoot) hoặc 'test' (Mặc trong nhà)
   const isFes = payload.rental_type !== 'test'
-  const unitPrice = isFes
-    ? Number(costume.rent_price_fes || costume.rent_price_per_day * 1.4)
-    : Number(costume.rent_price_per_day)
+  const unitPrice = getUnitRentPrice(costume, isFes ? 'fes' : 'test')
 
   // Logic tiền thuê: Không tính ngày nhận và trả đồ (calcChargeableRentalDays)
   const rentalDays = calcChargeableRentalDays(payload.start_date, payload.end_date)
   const totalRentFee = rentalDays * unitPrice
   const depositFee = costume.deposit_price
-  const totalAmount = totalRentFee + depositFee + payload.shippingFee
+  const sanitizedShippingFee =
+    payload.shipping_method === 'self_pickup'
+      ? 0
+      : payload.shippingFee === 0
+      ? 0
+      : STANDARD_SHIPPING_FEE
+  const totalAmount = totalRentFee + depositFee + sanitizedShippingFee
 
   // Tạo booking (dùng Admin Client nếu là khách vãng lai để tránh xung đột RLS ở tầng database)
   const dbClient = isGuest ? createAdminClient() : supabase
@@ -217,7 +243,7 @@ export async function createBooking(
       status: 'pending',
       total_rent_fee: totalRentFee,
       deposit_fee: depositFee,
-      shipping_fee: payload.shippingFee,
+      shipping_fee: sanitizedShippingFee,
       late_fee: 0,
       total_amount: totalAmount,
       payment_status: 'unpaid',
@@ -248,21 +274,9 @@ export async function updateKycStatus(
   status: 'verified' | 'rejected',
   rejectionReason?: string
 ): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
-
-  // Verify caller is admin
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
-
-  const { data: callerProfile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!callerProfile?.is_admin) {
-    return { success: false, error: 'Bạn không có quyền Admin' }
-  }
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
   const updatePayload: Record<string, string | null> = { kyc_status: status }
   if (status === 'rejected' && rejectionReason) {
@@ -290,20 +304,25 @@ export async function updateBookingStatus(
   newStatus: string,
   opts?: { conditionOnReturn?: string; refundStatus?: string }
 ): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
-  // Verify caller is admin
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
+  const { data: currentBooking, error: fetchErr } = await supabase
+    .from('bookings')
+    .select('status')
+    .eq('id', bookingId)
+    .single()
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
+  if (fetchErr || !currentBooking) {
+    return { success: false, error: 'Không tìm thấy đơn hàng' }
+  }
 
-  if (!profile?.is_admin) {
-    return { success: false, error: 'Bạn không có quyền Admin' }
+  if (!isValidBookingTransition(currentBooking.status, newStatus)) {
+    return {
+      success: false,
+      error: `Không thể chuyển trạng thái đơn từ "${currentBooking.status}" sang "${newStatus}"`,
+    }
   }
 
   const updatePayload: Record<string, string | null | number> = { status: newStatus }
@@ -346,20 +365,9 @@ export async function shipBooking(data: {
   trackingNumber: string
   trackingUrl?: string
 }): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
-
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!profile?.is_admin) {
-    return { success: false, error: 'Bạn không có quyền Admin' }
-  }
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
   // Lấy thông tin booking trước khi update
   const { data: booking, error: fetchErr } = await supabase
@@ -420,21 +428,9 @@ export async function toggleArchiveBooking(
   bookingId: string,
   isArchived: boolean
 ): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
-
-  // Verify caller is admin
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!profile?.is_admin) {
-    return { success: false, error: 'Bạn không có quyền Admin' }
-  }
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
   const { error } = await supabase
     .from('bookings')
@@ -721,27 +717,15 @@ export async function createCostume(data: {
   image_urls: string[]
   tags: string[]
 }): Promise<{ success: boolean; error?: string; costumeId?: string }> {
-  const supabase = await createClient()
-
-  // Verify caller is admin
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!profile?.is_admin) {
-    return { success: false, error: 'Bạn không có quyền Admin' }
-  }
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
   const { data: newCostume, error } = await supabase
     .from('costumes')
     .insert({
       ...data,
-      rent_price_fes: data.rent_price_fes || Math.round((data.rent_price_per_day * 1.4) / 10000) * 10000,
+      rent_price_fes: getUnitRentPrice({ rent_price_per_day: data.rent_price_per_day, rent_price_fes: data.rent_price_fes }, 'fes'),
       status: 'available',
     })
     .select('id')
@@ -779,21 +763,9 @@ export async function updateCostume(
     tags: string[]
   }>
 ): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
-
-  // Verify caller is admin
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!profile?.is_admin) {
-    return { success: false, error: 'Bạn không có quyền Admin' }
-  }
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
   const { error } = await supabase
     .from('costumes')
@@ -815,21 +787,9 @@ export async function updateCostume(
 export async function deleteCostume(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
-  const supabase = await createClient()
-
-  // Verify caller is admin
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Chưa đăng nhập' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (!profile?.is_admin) {
-    return { success: false, error: 'Bạn không có quyền Admin' }
-  }
+  const auth = await requireAdminUser()
+  if (!auth.ok) return { success: false, error: auth.error }
+  const { supabase } = auth
 
   // Kiểm tra xem bộ trang phục có bất kỳ đơn thuê nào không
   const { count, error: countErr } = await supabase

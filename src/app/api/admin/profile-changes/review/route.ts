@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { requireAdminUser } from '@/lib/supabase/auth-helpers'
 
 export const dynamic = 'force-dynamic'
 
@@ -7,26 +7,11 @@ export const dynamic = 'force-dynamic'
 // Body: { requestId, action: 'approve' | 'reject', adminNote?: string }
 export async function POST(req: Request) {
   try {
-    const supabase = await createClient()
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (!user) {
-      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
+    const auth = await requireAdminUser()
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
-
-    // Kiểm tra quyền admin
-    const { data: adminProfile } = await supabase
-      .from('profiles')
-      .select('is_admin')
-      .eq('id', user.id)
-      .single()
-
-    if (!adminProfile?.is_admin) {
-      return NextResponse.json({ error: 'Không có quyền thực hiện hành động này' }, { status: 403 })
-    }
+    const { user, supabase } = auth
 
     const body = await req.json()
     const { requestId, action, adminNote } = body

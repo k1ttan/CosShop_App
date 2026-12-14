@@ -200,7 +200,7 @@ function TrackingContent() {
             </div>
 
             <div>
-              <h1 className="font-serif font-black text-2xl text-ink">
+              <h1 className="font-sans font-black text-2xl text-ink">
                 Tra Cứu Tình Trạng Đơn Hàng
               </h1>
               <p className="text-xs text-ink-secondary mt-1 font-medium">
@@ -267,7 +267,7 @@ function TrackingContent() {
                   #{booking.id.slice(0, 8).toUpperCase()}
                 </span>
                 {booking.rental_type && (
-                  <span className="clay-cushion-lavender px-2.5 py-0.5 rounded-pill text-[10px] font-black uppercase text-ink">
+                  <span className="clay-cushion-lavender px-2.5 py-0.5 rounded-control text-[10px] font-black uppercase text-ink">
                     {booking.rental_type === 'test' ? '🏠 Gói Test Nhà' : '🎪 Gói Đi Fes/Shoot'}
                   </span>
                 )}
@@ -279,12 +279,12 @@ function TrackingContent() {
 
             {/* Costume Summary & Price */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="relative w-20 h-24 rounded-control overflow-hidden clay-inset-well flex-shrink-0">
+              <div className="relative w-20 h-24 rounded-media overflow-hidden clay-media-frame flex-shrink-0">
                 <Image
                   src={costumeImg}
                   alt={booking.costume?.name || 'Costume'}
                   fill
-                  className="object-cover"
+                  className="object-contain p-0.5"
                   unoptimized
                 />
               </div>
@@ -293,7 +293,7 @@ function TrackingContent() {
                 <div className="text-[11px] font-bold text-accent">
                   {booking.costume?.series}
                 </div>
-                <h3 className="font-serif font-black text-base text-ink truncate">
+                <h3 className="font-sans font-black text-base text-ink truncate">
                   {booking.costume?.character}
                 </h3>
                 <div className="text-xs text-ink-secondary font-medium">
@@ -397,9 +397,9 @@ function TrackingContent() {
                       href={img}
                       target="_blank"
                       rel="noreferrer"
-                      className="relative w-16 h-20 rounded-control overflow-hidden clay-surface flex-shrink-0 group"
+                      className="relative w-16 h-20 rounded-media overflow-hidden clay-media-frame flex-shrink-0 group"
                     >
-                      <img src={img} alt={`Proof ${i}`} className="w-full h-full object-cover" />
+                      <img src={img} alt={`Proof ${i}`} className="w-full h-full object-contain p-0.5" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[9px] font-bold">
                         Phóng to
                       </div>
@@ -471,7 +471,7 @@ function TrackingContent() {
       {/* ── MODAL XÁC NHẬN ĐÃ NHẬN HÀNG ── */}
       {showProofModal && booking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setShowProofModal(false)}
         >
           <div
@@ -482,7 +482,7 @@ function TrackingContent() {
               <div className="flex items-center gap-3">
                 <span className="text-3xl">📦</span>
                 <div>
-                  <h3 className="font-serif font-black text-base text-ink">
+                  <h3 className="font-sans font-black text-base text-ink">
                     Xác Nhận Đã Nhận Hàng
                   </h3>
                   <p className="text-[11px] text-ink-secondary font-bold">
@@ -547,13 +547,13 @@ function TrackingContent() {
                     {proofPreviews.map((url, idx) => (
                       <div
                         key={idx}
-                        className="relative aspect-[3/4] rounded-control overflow-hidden clay-surface group"
+                        className="relative aspect-[3/4] rounded-media overflow-hidden clay-media-frame group"
                       >
-                        <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                        <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-contain p-0.5" />
                         <button
                           type="button"
                           onClick={() => handleRemoveProofFile(idx)}
-                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px] font-black shadow-md"
+                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-control bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[10px] font-black shadow-md"
                           title="Xóa ảnh này"
                         >
                           ✕

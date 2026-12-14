@@ -22,8 +22,7 @@ Dựa trên kết quả thống nhất trực tiếp:
    - **Light Mode (Mặc định):** Áp dụng chuẩn 100% bảng màu Claymorphism pastel theo prompt (Mặt sàn `#f1f2fa`, Khay bề mặt kem `#fffdf7`, Đệm nhấn hồng `#f6a3ca`, pastel bạc hà `#c0efdc`, oải hương `#ded0f9`, vàng bơ `#f9e7a8`, xanh baby `#c5e5fb`).
    - **Dark Mode (Dark Claymorphism):** Biến đổi hài hòa sang phong cách đất sét tối cao cấp. Mặt sàn tối `#120e17`, các khay và đệm 3D tối phồng mềm (`#1e1926`, `#262030`) với vệt sáng dập nổi mảnh tinh tế (`rgba(255,255,255,0.12)`) và bóng chìm sâu (`rgba(0,0,0,0.4)`), kết hợp các điểm nhấn pastel phát sáng dịu mắt.
 2. **Typography Tiếng Việt Chuẩn Mực:**
-   - Sử dụng font chữ hiện đại **Instrument Sans** (Google Fonts) làm định danh chính (`Claymorphism Instrument`).
-   - Kết hợp font dự phòng **Be Vietnam Pro** để bảo đảm hiển thị trọn vẹn 100% dấu thanh tiếng Việt không bao giờ bị lỗi glyph hay nhảy kích thước.
+   - Sử dụng duy nhất font chữ **`Be Vietnam Pro`** (Google Fonts, hỗ trợ đầy đủ `latin` + `vietnamese`, weights 400–800) kèm khử răng cưa (`antialiased`, `optimizeLegibility`) để dấu thanh tiếng Việt luôn sắc nét, đồng đều trên mọi kích cỡ.
 3. **Bo Góc Thích Ứng (Responsive Radii):**
    - Trên màn hình Desktop/Tablet: Sử dụng chuẩn theo token: `--dp-radius-tray: 70px`, `--dp-radius-surface: 38px`, `--dp-radius-control: 999px`.
    - Trên màn hình Điện thoại (< 640px): Tự động co giãn cân đối (`--dp-radius-tray: 36px`, `--dp-radius-surface: 26px`) để tối ưu không gian hiển thị, giữ trọn trải nghiệm Mobile-First.
@@ -43,7 +42,7 @@ Dựa trên kết quả thống nhất trực tiếp:
 | `--dp-color-surface-cool` | `#c5e5fb` | `#1e3a5f` | Xanh baby pastel: Mã vận đơn, thông tin bưu điện, link tra cứu |
 | `--dp-color-ink` | `#383139` | `#f5eef4` | Màu chữ chính, tiêu đề, số tiền (độ tương phản cao) |
 | `--dp-color-ink-secondary` | `#48404b` | `#c8bed0` | Màu chữ phụ, mô tả ngắn, nhãn phụ, placeholder |
-| `--dp-typography-face` | `"Instrument Sans", "Be Vietnam Pro", sans-serif` | Kế thừa | Bộ font chữ chuẩn Claymorphism hỗ trợ tiếng Việt |
+| `--dp-typography-face` | `var(--font-be-vietnam), "Be Vietnam Pro", system-ui, -apple-system, sans-serif` | Kế thừa | Font chữ chuẩn tiếng Việt đồng nhất, không răng cưa |
 | `--dp-typography-body` | `16px` | Kế thừa | Cỡ chữ nội dung chuẩn |
 | `--dp-typography-small` | `15px` | Kế thừa | Cỡ chữ thẻ thông tin, nhãn ngắn |
 | `--dp-typography-metadata`| `13px` | Kế thừa | Cỡ chữ ngày tháng, tags, badge phụ |

@@ -240,7 +240,7 @@ export function BookingCardList({
 
                   {/* Body: Ảnh thu nhỏ + Tên nhân vật & Khách */}
                   <div className="flex gap-3 items-start">
-                    <div className="relative w-16 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-rose-100 dark:border-pink-900/60 bg-zinc-950">
+                    <div className="relative w-16 h-20 rounded-media overflow-hidden shrink-0 clay-media-frame">
                       <Image
                         src={
                           b.costume?.image_urls?.[0] ||
@@ -248,7 +248,7 @@ export function BookingCardList({
                         }
                         alt={b.costume?.name || 'Costume'}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform"
+                        className="object-contain p-0.5 group-hover:scale-105 transition-transform"
                       />
                     </div>
 
@@ -262,7 +262,7 @@ export function BookingCardList({
                         </span>
                       </div>
 
-                      <h4 className="font-serif font-black text-sm text-zinc-900 dark:text-zinc-100 truncate leading-tight">
+                      <h4 className="font-sans font-black text-sm text-zinc-900 dark:text-zinc-100 truncate leading-tight">
                         {b.costume?.character || 'Trang phục'}
                       </h4>
 

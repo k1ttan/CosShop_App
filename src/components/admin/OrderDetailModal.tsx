@@ -124,7 +124,7 @@ export function OrderDetailModal({
                   </span>
                 )}
               </div>
-              <h2 className="font-serif text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-100 mt-1">
+              <h2 className="font-sans text-xl sm:text-2xl font-black text-zinc-900 dark:text-zinc-100 mt-1">
                 Chi Tiết Đơn Hàng & Thao Tác Trạng Thái
               </h2>
             </div>
@@ -341,9 +341,9 @@ export function OrderDetailModal({
                       <div
                         key={idx}
                         onClick={() => setZoomImage(img)}
-                        className="relative w-16 h-16 rounded-xl overflow-hidden border border-emerald-300 dark:border-emerald-800 shrink-0 cursor-zoom-in group"
+                        className="relative w-16 h-16 rounded-media overflow-hidden clay-media-frame shrink-0 cursor-zoom-in group"
                       >
-                        <Image src={img} alt="Received proof" fill className="object-cover group-hover:scale-110 transition-transform" />
+                        <Image src={img} alt="Received proof" fill className="object-contain p-0.5 group-hover:scale-105 transition-transform" />
                       </div>
                     ))}
                   </div>
@@ -369,12 +369,12 @@ export function OrderDetailModal({
 
               {/* Thông tin bộ đồ */}
               <div className="flex gap-3 items-start">
-                <div className="relative w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-pink-200 dark:border-pink-900/60 bg-zinc-950">
+                <div className="relative w-16 h-20 rounded-media overflow-hidden shrink-0 clay-media-frame">
                   <Image
                     src={booking.costume?.image_urls?.[0] || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800'}
                     alt={booking.costume?.name || 'Trang phục'}
                     fill
-                    className="object-cover"
+                    className="object-contain p-0.5"
                   />
                 </div>
                 <div className="min-w-0 space-y-0.5">

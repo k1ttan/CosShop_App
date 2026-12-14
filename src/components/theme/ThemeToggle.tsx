@@ -19,7 +19,7 @@ export function ThemeToggle({ className = '', showLabel = false }: ThemeTogglePr
   if (!mounted) {
     return (
       <div
-        className={`w-9 h-9 rounded-full border-2 border-zinc-200 dark:border-zinc-800 bg-zinc-100/50 dark:bg-zinc-800/50 ${className}`}
+        className={`w-9 h-9 rounded-control border border-[var(--dp-color-border)] bg-[var(--dp-color-btn-secondary)] ${className}`}
         aria-hidden="true"
       />
     )
@@ -31,7 +31,7 @@ export function ThemeToggle({ className = '', showLabel = false }: ThemeTogglePr
     <button
       type="button"
       onClick={toggleTheme}
-      className={`relative inline-flex items-center justify-center p-2 rounded-full clay-pill-secondary hover:scale-105 active:scale-95 cursor-pointer ${className}`}
+      className={`relative inline-flex items-center justify-center p-2 rounded-control clay-pill-secondary cursor-pointer ${className}`}
       aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
       title={isDark ? 'Chế độ Sáng' : 'Chế độ Tối'}
     >

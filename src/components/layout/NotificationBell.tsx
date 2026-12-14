@@ -74,7 +74,7 @@ export function NotificationBell({ userId }: { userId: string }) {
           setIsOpen((prev) => !prev)
           if (!isOpen) fetchNotifs()
         }}
-        className="relative p-2 rounded-full clay-pill-secondary text-[var(--dp-color-ink)] transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+        className="relative p-2 rounded-control clay-pill-secondary text-[var(--dp-color-ink)] cursor-pointer"
         aria-label="Thông báo"
         aria-expanded={isOpen}
       >
@@ -88,7 +88,7 @@ export function NotificationBell({ userId }: { userId: string }) {
         </svg>
 
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-[var(--dp-color-accent)] text-[#383139] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-[0_2px_6px_rgba(246,163,202,0.6)] animate-pulse">
+          <span className="absolute -top-1 -right-1 bg-[#db2777] text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-sm animate-pulse">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

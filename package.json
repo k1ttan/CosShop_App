@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "test": "node --test tests/unit/business-logic.test.ts",
-    "test:unit": "node --test tests/unit/business-logic.test.ts"
+    "test:unit": "node --test tests/unit/business-logic.test.ts",
+    "test:prod": "node --test tests/prod/production-audit.test.mjs",
+    "test:e2e:prod": "node --test tests/e2e/production-ui.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -30,6 +32,7 @@
     "docx": "^9.10.0",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
+    "playwright-core": "^1.66.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"

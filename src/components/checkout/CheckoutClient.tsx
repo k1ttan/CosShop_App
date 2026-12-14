@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation'
 import { useCartStore } from '@/store/useCartStore'
 import { formatVND, calcChargeableRentalDays, getUnitRentPrice, STANDARD_SHIPPING_FEE } from '@/lib/utils/helpers'
 import { createBooking } from '@/lib/supabase/actions'
+import { createClient } from '@/lib/supabase/client'
 import { ScheduleView, BookingInterval } from '@/components/booking/ScheduleView'
 import { ShippingMethod } from '@/types/database'
 import { MOCK_COSTUMES } from '@/lib/mock-data'
@@ -79,8 +80,18 @@ export function CheckoutClient() {
   // 2. Tự động lấy profile nếu user đã đăng nhập
   useEffect(() => {
     let isMounted = true
-    fetch('/api/profile')
-      .then((res) => (res.ok ? res.json() : null))
+    const supabase = createClient()
+
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        if (!isMounted) return null
+        if (!session?.user) {
+          setLoggedInUser(null)
+          return null
+        }
+        return fetch('/api/profile').then((res) => (res.ok ? res.json() : null))
+      })
       .then((data) => {
         if (!isMounted || !data?.profile) return
         setLoggedInUser(data.profile)

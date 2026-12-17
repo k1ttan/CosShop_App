@@ -2,23 +2,34 @@
 
 import { useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import type { ChatMessage } from '@/types/chat'
+import type { ChatMessage, Conversation } from '@/types/chat'
+
+let sharedAudioContext: AudioContext | null = null
 
 /**
  * Phát âm thanh 'ting' nhẹ nhàng kiểu Messenger bằng Web Audio API
+ * Tái sử dụng 1 AudioContext duy nhất để tránh rò rỉ tài nguyên trình duyệt
  */
 export function playChimeSound() {
   if (typeof window === 'undefined') return
   try {
-    const AudioContext = window.AudioContext || (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext
-    if (!AudioContext) return
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
 
-    const ctx = new AudioContext()
+    if (!sharedAudioContext || sharedAudioContext.state === 'closed') {
+      sharedAudioContext = new AudioCtx()
+    }
+    if (sharedAudioContext.state === 'suspended') {
+      void sharedAudioContext.resume()
+    }
+
+    const ctx = sharedAudioContext
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
 
     osc.type = 'sine'
-    // Tần số nốt ting nhẹ: 587.33Hz (D5) -> 880Hz (A5)
     osc.frequency.setValueAtTime(587.33, ctx.currentTime)
     osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1)
 
@@ -51,6 +62,12 @@ export function useChatRealtime({
   const onNewMessageRef = useRef(onNewMessage)
   onNewMessageRef.current = onNewMessage
 
+  const currentUserIdRef = useRef(currentUserId)
+  currentUserIdRef.current = currentUserId
+
+  const enableSoundRef = useRef(enableSound)
+  enableSoundRef.current = enableSound
+
   useEffect(() => {
     if (!conversationId) return
 
@@ -69,22 +86,66 @@ export function useChatRealtime({
         },
         (payload) => {
           const newMsg = payload.new as ChatMessage
-          onNewMessageRef.current(newMsg)
+          onNewMessageRef.current({
+            ...newMsg,
+            image_urls: newMsg.image_urls ?? [],
+          })
 
-          // Nếu tin nhắn từ đối phương (không phải từ chính mình gửi), phát âm thanh nhẹ
-          if (enableSound && newMsg.sender_id !== currentUserId) {
+          // Chỉ phát âm thanh khi tin nhắn đến từ đối phương
+          if (enableSoundRef.current && newMsg.sender_id !== currentUserIdRef.current) {
             playChimeSound()
           }
         }
       )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          // Kết nối thành công
-        }
-      })
+      .subscribe()
 
     return () => {
-      supabase.removeChannel(channel)
+      void supabase.removeChannel(channel)
     }
-  }, [conversationId, currentUserId, enableSound])
+  }, [conversationId])
+}
+
+interface UseAdminConversationsRealtimeOptions {
+  enabled?: boolean
+  onConversationChange: (eventType: 'INSERT' | 'UPDATE' | 'DELETE', row: Conversation) => void
+}
+
+/**
+ * Lắng nghe Realtime cập nhật bảng conversations cho Admin Chat Studio
+ * để danh sách khách hàng bên trái tự nhảy lên đầu & cập nhật badge chưa đọc tức thì
+ */
+export function useAdminConversationsRealtime({
+  enabled = true,
+  onConversationChange,
+}: UseAdminConversationsRealtimeOptions) {
+  const callbackRef = useRef(onConversationChange)
+  callbackRef.current = onConversationChange
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const supabase = createClient()
+    const channel = supabase
+      .channel('admin_conversations_feed')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'conversations',
+        },
+        (payload) => {
+          const eventType = payload.eventType as 'INSERT' | 'UPDATE' | 'DELETE'
+          const row = (eventType === 'DELETE' ? payload.old : payload.new) as Conversation
+          if (row?.id) {
+            callbackRef.current(eventType, row)
+          }
+        }
+      )
+      .subscribe()
+
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [enabled])
 }

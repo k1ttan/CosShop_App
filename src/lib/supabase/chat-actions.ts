@@ -8,105 +8,105 @@ import type {
   SendMessagePayload,
   QuotedMessagePreview,
   ContextCardData,
+  ChatContextType,
+  PaginatedMessagesResult,
 } from '@/types/chat'
 import { revalidatePath } from 'next/cache'
 
-/**
- * 1. Lấy hoặc Khởi tạo Cuộc trò chuyện đang hoạt động của Khách hàng
- */
-export async function getOrCreateUserConversation(): Promise<{
-  conversation: Conversation | null
-  messages: ChatMessage[]
-  error?: string
-}> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+const DEFAULT_CHAT_PAGE_SIZE = 50
 
-  if (!user) {
-    return { conversation: null, messages: [], error: 'UNAUTHORIZED' }
-  }
+type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>
 
-  try {
-    // 1. Tìm cuộc trò chuyện 'active' gần nhất của user
-    const { data: existingConv } = await supabase
-      .from('conversations')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('status', 'active')
-      .order('last_message_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-
-    let conversation = existingConv as Conversation | null
-
-    // 2. Nếu chưa có cuộc trò chuyện active, kiểm tra xem có cuộc trò chuyện closed cũ không
-    if (!conversation) {
-      const { data: latestConv } = await supabase
-        .from('conversations')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('last_message_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-
-      if (latestConv) {
-        conversation = latestConv as Conversation
-      } else {
-        // Tạo mới cuộc hội thoại tinh khôi
-        const { data: newConv, error: createError } = await supabase
-          .from('conversations')
-          .insert({
-            user_id: user.id,
-            status: 'active',
-            last_message_at: new Date().toISOString(),
-            last_message_preview: 'Bắt đầu cuộc trò chuyện',
-          })
-          .select()
-          .single()
-
-        if (createError) {
-          console.warn('Lỗi tạo conversation mới:', createError)
-        } else {
-          conversation = newConv as Conversation
-        }
-      }
-    }
-
-    if (!conversation) {
-      return { conversation: null, messages: [] }
-    }
-
-    // 3. Tải tin nhắn trong cuộc hội thoại
-    const messages = await fetchConversationMessages(conversation.id)
-
-    return { conversation, messages }
-  } catch (err: unknown) {
-    console.warn('Lỗi getOrCreateUserConversation:', err)
-    return { conversation: null, messages: [], error: 'Lỗi nạp tin nhắn' }
-  }
+interface RawChatMessageRow {
+  id: string
+  conversation_id: string
+  sender_id: string | null
+  sender_role: 'user' | 'admin'
+  content: string | null
+  image_urls: string[] | null
+  reply_to_id: string | null
+  context_type: ChatContextType | null
+  context_id: string | null
+  is_read: boolean
+  created_at: string
 }
 
-/**
- * 2. Lấy toàn bộ danh sách tin nhắn của 1 hội thoại (kèm thông tin reply & ngữ cảnh)
- */
-export async function fetchConversationMessages(conversationId: string): Promise<ChatMessage[]> {
-  const supabase = await createClient()
+async function fetchContextDataSingle(
+  supabase: SupabaseServerClient,
+  contextType: ChatContextType | null | undefined,
+  contextId: string | null | undefined
+): Promise<ContextCardData | null> {
+  if (!contextType || !contextId) return null
 
-  const { data: rawMessages, error } = await supabase
-    .from('chat_messages')
-    .select('*')
-    .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true })
+  if (contextType === 'costume') {
+    const { data: c } = await supabase
+      .from('costumes')
+      .select('id, name, character, series, rent_price_per_day, image_urls')
+      .eq('id', contextId)
+      .maybeSingle()
 
-  if (error || !rawMessages) {
-    return []
+    if (!c) return null
+    return {
+      type: 'costume',
+      id: c.id,
+      title: `${c.character} - ${c.name}`,
+      subtitle: c.series,
+      image: c.image_urls?.[0] || '',
+      price: c.rent_price_per_day,
+    }
   }
 
-  // Thu thập danh sách reply_to_id và context_id để lấy chi tiết hiển thị
-  const replyMap = new Map<string, QuotedMessagePreview>()
-  const rawMap = new Map<string, (typeof rawMessages)[0]>()
+  if (contextType === 'booking') {
+    const { data: b } = await supabase
+      .from('bookings')
+      .select('id, status, total_amount, start_date, end_date')
+      .eq('id', contextId)
+      .maybeSingle()
+
+    if (!b) return null
+    return {
+      type: 'booking',
+      id: b.id,
+      title: `Đơn thuê #${b.id.slice(0, 8).toUpperCase()}`,
+      subtitle: `Từ ${b.start_date} đến ${b.end_date}`,
+      price: b.total_amount,
+      status: b.status,
+    }
+  }
+
+  return null
+}
+
+async function loadMessagesInternal(
+  supabase: SupabaseServerClient,
+  conversationId: string,
+  options?: { limit?: number; before?: string }
+): Promise<PaginatedMessagesResult> {
+  const limit = Math.min(Math.max(options?.limit ?? DEFAULT_CHAT_PAGE_SIZE, 10), 100)
+
+  let query = supabase
+    .from('chat_messages')
+    .select(
+      'id, conversation_id, sender_id, sender_role, content, image_urls, reply_to_id, context_type, context_id, is_read, created_at'
+    )
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: false })
+    .limit(limit + 1)
+
+  if (options?.before) {
+    query = query.lt('created_at', options.before)
+  }
+
+  const { data: rawDesc, error } = await query
+  if (error || !rawDesc || rawDesc.length === 0) {
+    return { messages: [], hasMore: false }
+  }
+
+  const hasMore = rawDesc.length > limit
+  const rawMessages = (hasMore ? rawDesc.slice(0, limit) : rawDesc).reverse() as RawChatMessageRow[]
+
+  const rawMap = new Map<string, RawChatMessageRow>()
+  const missingReplyIds = new Set<string>()
   const costumeIds = new Set<string>()
   const bookingIds = new Set<string>()
 
@@ -119,64 +119,84 @@ export async function fetchConversationMessages(conversationId: string): Promise
     }
   }
 
-  // Tạo map reply_to
+  const replyMap = new Map<string, QuotedMessagePreview>()
   for (const m of rawMessages) {
-    if (m.reply_to_id && rawMap.has(m.reply_to_id)) {
-      const orig = rawMap.get(m.reply_to_id)!
+    if (!m.reply_to_id) continue
+    const localOrig = rawMap.get(m.reply_to_id)
+    if (localOrig) {
       replyMap.set(m.reply_to_id, {
+        id: localOrig.id,
+        sender_role: localOrig.sender_role,
+        content: localOrig.content,
+        image_urls: localOrig.image_urls ?? [],
+      })
+    } else {
+      missingReplyIds.add(m.reply_to_id)
+    }
+  }
+
+  // Chạy song song toàn bộ truy vấn bổ trợ (0 truy vấn nếu tin nhắn thuần văn bản/hình ảnh)
+  const [missingRepliesRes, costumesRes, bookingsRes] = await Promise.all([
+    missingReplyIds.size > 0
+      ? supabase
+          .from('chat_messages')
+          .select('id, sender_role, content, image_urls')
+          .in('id', Array.from(missingReplyIds))
+      : Promise.resolve({ data: null }),
+    costumeIds.size > 0
+      ? supabase
+          .from('costumes')
+          .select('id, name, character, series, rent_price_per_day, image_urls')
+          .in('id', Array.from(costumeIds))
+      : Promise.resolve({ data: null }),
+    bookingIds.size > 0
+      ? supabase
+          .from('bookings')
+          .select('id, status, total_amount, start_date, end_date')
+          .in('id', Array.from(bookingIds))
+      : Promise.resolve({ data: null }),
+  ])
+
+  if (missingRepliesRes.data) {
+    for (const orig of missingRepliesRes.data) {
+      replyMap.set(orig.id, {
         id: orig.id,
-        sender_role: orig.sender_role,
+        sender_role: orig.sender_role as 'user' | 'admin',
         content: orig.content,
-        image_urls: orig.image_urls,
+        image_urls: orig.image_urls ?? [],
       })
     }
   }
 
-  // Lấy ngữ cảnh Trang phục
   const costumeMap = new Map<string, ContextCardData>()
-  if (costumeIds.size > 0) {
-    const { data: costumes } = await supabase
-      .from('costumes')
-      .select('id, name, character, series, rent_price_per_day, image_urls')
-      .in('id', Array.from(costumeIds))
-
-    if (costumes) {
-      for (const c of costumes) {
-        costumeMap.set(c.id, {
-          type: 'costume',
-          id: c.id,
-          title: `${c.character} - ${c.name}`,
-          subtitle: c.series,
-          image: c.image_urls?.[0] || '',
-          price: c.rent_price_per_day,
-        })
-      }
+  if (costumesRes.data) {
+    for (const c of costumesRes.data) {
+      costumeMap.set(c.id, {
+        type: 'costume',
+        id: c.id,
+        title: `${c.character} - ${c.name}`,
+        subtitle: c.series,
+        image: c.image_urls?.[0] || '',
+        price: c.rent_price_per_day,
+      })
     }
   }
 
-  // Lấy ngữ cảnh Đơn hàng
   const bookingMap = new Map<string, ContextCardData>()
-  if (bookingIds.size > 0) {
-    const { data: bookings } = await supabase
-      .from('bookings')
-      .select('id, status, total_amount, start_date, end_date')
-      .in('id', Array.from(bookingIds))
-
-    if (bookings) {
-      for (const b of bookings) {
-        bookingMap.set(b.id, {
-          type: 'booking',
-          id: b.id,
-          title: `Đơn thuê #${b.id.slice(0, 8).toUpperCase()}`,
-          subtitle: `Từ ${b.start_date} đến ${b.end_date}`,
-          price: b.total_amount,
-          status: b.status,
-        })
-      }
+  if (bookingsRes.data) {
+    for (const b of bookingsRes.data) {
+      bookingMap.set(b.id, {
+        type: 'booking',
+        id: b.id,
+        title: `Đơn thuê #${b.id.slice(0, 8).toUpperCase()}`,
+        subtitle: `Từ ${b.start_date} đến ${b.end_date}`,
+        price: b.total_amount,
+        status: b.status,
+      })
     }
   }
 
-  return rawMessages.map((m) => {
+  const messages: ChatMessage[] = rawMessages.map((m) => {
     let contextData: ContextCardData | null = null
     if (m.context_type === 'costume' && m.context_id) {
       contextData = costumeMap.get(m.context_id) || null
@@ -186,14 +206,143 @@ export async function fetchConversationMessages(conversationId: string): Promise
 
     return {
       ...m,
+      image_urls: m.image_urls ?? [],
       reply_to: m.reply_to_id ? replyMap.get(m.reply_to_id) || null : null,
       context_data: contextData,
-    } as ChatMessage
+    }
   })
+
+  return { messages, hasMore }
 }
 
 /**
- * 3. Gửi tin nhắn mới (Khách hàng hoặc Admin)
+ * 0. Lấy tóm tắt hội thoại nhẹ cho nút chat nổi khi đang đóng (1 query duy nhất, không tạo dòng rỗng)
+ */
+export async function getUserChatSummary(): Promise<{
+  conversation: Conversation | null
+  error?: string
+}> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { conversation: null, error: 'UNAUTHORIZED' }
+  }
+
+  try {
+    const { data: convs } = await supabase
+      .from('conversations')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('last_message_at', { ascending: false })
+      .limit(5)
+
+    if (!convs || convs.length === 0) {
+      return { conversation: null }
+    }
+
+    const active = convs.find((c) => c.status === 'active')
+    return { conversation: (active ?? convs[0]) as Conversation }
+  } catch {
+    return { conversation: null }
+  }
+}
+
+/**
+ * 1. Lấy hoặc Khởi tạo Cuộc trò chuyện đang hoạt động của Khách hàng (gộp tìm active/closed vào 1 query)
+ */
+export async function getOrCreateUserConversation(limit = DEFAULT_CHAT_PAGE_SIZE): Promise<{
+  conversation: Conversation | null
+  messages: ChatMessage[]
+  hasMore: boolean
+  error?: string
+}> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { conversation: null, messages: [], hasMore: false, error: 'UNAUTHORIZED' }
+  }
+
+  try {
+    const { data: convs } = await supabase
+      .from('conversations')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('last_message_at', { ascending: false })
+      .limit(5)
+
+    let conversation: Conversation | null = null
+    if (convs && convs.length > 0) {
+      const active = convs.find((c) => c.status === 'active')
+      conversation = (active ?? convs[0]) as Conversation
+    } else {
+      const { data: newConv, error: createError } = await supabase
+        .from('conversations')
+        .insert({
+          user_id: user.id,
+          status: 'active',
+          last_message_at: new Date().toISOString(),
+          last_message_preview: 'Bắt đầu cuộc trò chuyện',
+        })
+        .select()
+        .single()
+
+      if (createError) {
+        console.warn('Lỗi tạo conversation mới:', createError)
+      } else {
+        conversation = newConv as Conversation
+      }
+    }
+
+    if (!conversation) {
+      return { conversation: null, messages: [], hasMore: false }
+    }
+
+    const page = await loadMessagesInternal(supabase, conversation.id, { limit })
+    return { conversation, messages: page.messages, hasMore: page.hasMore }
+  } catch (err: unknown) {
+    console.warn('Lỗi getOrCreateUserConversation:', err)
+    return { conversation: null, messages: [], hasMore: false, error: 'Lỗi nạp tin nhắn' }
+  }
+}
+
+/**
+ * 2a. Lấy trang tin nhắn có phân trang theo mốc thời gian (cursor pagination)
+ */
+export async function fetchConversationMessagesPage(
+  conversationId: string,
+  options?: { limit?: number; before?: string }
+): Promise<PaginatedMessagesResult> {
+  const supabase = await createClient()
+  return loadMessagesInternal(supabase, conversationId, options)
+}
+
+/**
+ * 2b. Lấy danh sách tin nhắn gần nhất của 1 hội thoại (tương thích ngược)
+ */
+export async function fetchConversationMessages(conversationId: string): Promise<ChatMessage[]> {
+  const page = await fetchConversationMessagesPage(conversationId)
+  return page.messages
+}
+
+/**
+ * 2c. Tải nhanh thẻ ngữ cảnh cho 1 tin nhắn Realtime mới đến (nếu chưa có trong bộ nhớ client)
+ */
+export async function hydrateChatContextCard(
+  contextType: ChatContextType,
+  contextId: string
+): Promise<ContextCardData | null> {
+  const supabase = await createClient()
+  return fetchContextDataSingle(supabase, contextType, contextId)
+}
+
+/**
+ * 3. Gửi tin nhắn mới (Khách hàng hoặc Admin) — Tối giản còn 2 vòng lặp mạng song song
  */
 export async function sendChatMessage(payload: SendMessagePayload): Promise<{
   success: boolean
@@ -209,25 +358,30 @@ export async function sendChatMessage(payload: SendMessagePayload): Promise<{
     return { success: false, error: 'Vui lòng đăng nhập' }
   }
 
+  const trimmedContent = payload.content?.trim() || null
+  const imageUrls = payload.image_urls || []
+  if (!trimmedContent && imageUrls.length === 0) {
+    return { success: false, error: 'Nội dung tin nhắn trống' }
+  }
+
   try {
-    // 1. Kiểm tra vai trò Admin
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('is_admin')
-      .eq('id', user.id)
-      .maybeSingle()
-
-    const isAdmin = Boolean(profile?.is_admin)
-
-    // 2. Kiểm tra trạng thái cuộc trò chuyện
-    const { data: conv } = await supabase
-      .from('conversations')
-      .select('status, user_id')
-      .eq('id', payload.conversation_id)
-      .single()
+    // Vòng 1: Kiểm tra song song quyền Admin và thông tin cuộc hội thoại
+    const [{ data: profile }, { data: conv }] = await Promise.all([
+      supabase.from('profiles').select('is_admin').eq('id', user.id).maybeSingle(),
+      supabase
+        .from('conversations')
+        .select('status, user_id')
+        .eq('id', payload.conversation_id)
+        .maybeSingle(),
+    ])
 
     if (!conv) {
       return { success: false, error: 'Cuộc trò chuyện không tồn tại' }
+    }
+
+    const isAdmin = Boolean(profile?.is_admin)
+    if (!isAdmin && conv.user_id !== user.id) {
+      return { success: false, error: 'Không có quyền gửi tin trong cuộc trò chuyện này' }
     }
 
     if (conv.status === 'closed' && !isAdmin) {
@@ -239,44 +393,41 @@ export async function sendChatMessage(payload: SendMessagePayload): Promise<{
 
     const senderRole = isAdmin ? 'admin' : 'user'
 
-    // 3. Thêm tin nhắn
-    const { data: newMsg, error: insertError } = await supabase
-      .from('chat_messages')
-      .insert({
-        conversation_id: payload.conversation_id,
-        sender_id: user.id,
-        sender_role: senderRole,
-        content: payload.content?.trim() || null,
-        image_urls: payload.image_urls || [],
-        reply_to_id: payload.reply_to_id || null,
-        context_type: payload.context_type || null,
-        context_id: payload.context_id || null,
-      })
-      .select()
-      .single()
-
-    if (insertError || !newMsg) {
-      return { success: false, error: insertError?.message || 'Lỗi gửi tin' }
-    }
-
-    // 4. Lấy chi tiết reply nếu có
-    let replyPreview: QuotedMessagePreview | null = null
-    if (newMsg.reply_to_id) {
-      const { data: origMsg } = await supabase
+    // Vòng 2: Chèn tin nhắn đồng thời nạp luôn thông tin reply & context (nếu có)
+    const [insertRes, replyRes, contextData] = await Promise.all([
+      supabase
         .from('chat_messages')
-        .select('id, sender_role, content, image_urls')
-        .eq('id', newMsg.reply_to_id)
-        .maybeSingle()
+        .insert({
+          conversation_id: payload.conversation_id,
+          sender_id: user.id,
+          sender_role: senderRole,
+          content: trimmedContent,
+          image_urls: imageUrls,
+          reply_to_id: payload.reply_to_id || null,
+          context_type: payload.context_type || null,
+          context_id: payload.context_id || null,
+        })
+        .select()
+        .single(),
+      payload.reply_to_id
+        ? supabase
+            .from('chat_messages')
+            .select('id, sender_role, content, image_urls')
+            .eq('id', payload.reply_to_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      fetchContextDataSingle(supabase, payload.context_type, payload.context_id),
+    ])
 
-      if (origMsg) {
-        replyPreview = origMsg as QuotedMessagePreview
-      }
+    if (insertRes.error || !insertRes.data) {
+      return { success: false, error: insertRes.error?.message || 'Lỗi gửi tin' }
     }
 
     const fullMessage: ChatMessage = {
-      ...newMsg,
-      reply_to: replyPreview,
-      context_data: null,
+      ...(insertRes.data as ChatMessage),
+      image_urls: insertRes.data.image_urls ?? [],
+      reply_to: (replyRes.data as QuotedMessagePreview | null) ?? null,
+      context_data: contextData,
     }
 
     return { success: true, message: fullMessage }
@@ -287,32 +438,29 @@ export async function sendChatMessage(payload: SendMessagePayload): Promise<{
 }
 
 /**
- * 4. Đánh dấu đã đọc toàn bộ tin nhắn trong hội thoại
+ * 4. Đánh dấu đã đọc tin nhắn (Chạy song song & chỉ cập nhật dòng thực sự chưa đọc)
  */
 export async function markChatAsRead(
   conversationId: string,
   viewerRole: 'user' | 'admin'
 ): Promise<void> {
   const supabase = await createClient()
+  const unreadColumn = viewerRole === 'user' ? 'user_unread_count' : 'admin_unread_count'
 
   try {
-    if (viewerRole === 'user') {
-      await supabase
+    await Promise.all([
+      supabase
         .from('conversations')
-        .update({ user_unread_count: 0 })
+        .update({ [unreadColumn]: 0 })
         .eq('id', conversationId)
-    } else {
-      await supabase
-        .from('conversations')
-        .update({ admin_unread_count: 0 })
-        .eq('id', conversationId)
-    }
-
-    await supabase
-      .from('chat_messages')
-      .update({ is_read: true })
-      .eq('conversation_id', conversationId)
-      .neq('sender_role', viewerRole)
+        .gt(unreadColumn, 0),
+      supabase
+        .from('chat_messages')
+        .update({ is_read: true })
+        .eq('conversation_id', conversationId)
+        .neq('sender_role', viewerRole)
+        .eq('is_read', false),
+    ])
   } catch (err) {
     console.warn('Lỗi markChatAsRead:', err)
   }
@@ -321,7 +469,9 @@ export async function markChatAsRead(
 /**
  * 5. Admin Lưu trữ Cuộc trò chuyện (Đóng phiên tư vấn)
  */
-export async function archiveConversation(conversationId: string): Promise<{ success: boolean; error?: string }> {
+export async function archiveConversation(
+  conversationId: string
+): Promise<{ success: boolean; error?: string }> {
   const auth = await requireAdminUser()
   if (!auth.ok) return { success: false, error: auth.error }
   const { supabase } = auth
@@ -335,7 +485,7 @@ export async function archiveConversation(conversationId: string): Promise<{ suc
     return { success: false, error: error.message }
   }
 
-  revalidatePath('/admin', 'layout')
+  revalidatePath('/dashboard')
   return { success: true }
 }
 
@@ -353,14 +503,12 @@ export async function startNewConversationSession(): Promise<{
 
   if (!user) return { conversation: null, error: 'Chưa đăng nhập' }
 
-  // Đóng bất kỳ phiên cũ nào còn sót
   await supabase
     .from('conversations')
     .update({ status: 'closed' })
     .eq('user_id', user.id)
     .eq('status', 'active')
 
-  // Tạo phiên mới
   const { data: newConv, error } = await supabase
     .from('conversations')
     .insert({
@@ -380,7 +528,7 @@ export async function startNewConversationSession(): Promise<{
 }
 
 /**
- * 7. Lấy danh sách hội thoại cho Admin Chat Studio (có bộ lọc và thông tin user)
+ * 7. Lấy danh sách hội thoại cho Admin Chat Studio (có giới hạn & bỏ query thừa khi rỗng)
  */
 export async function getAdminChatList(
   filterStatus?: 'active' | 'closed'
@@ -393,16 +541,15 @@ export async function getAdminChatList(
     .from('conversations')
     .select('*')
     .order('last_message_at', { ascending: false })
+    .limit(100)
 
   if (filterStatus) {
     query = query.eq('status', filterStatus)
   }
 
   const { data: convs, error } = await query
+  if (error || !convs || convs.length === 0) return []
 
-  if (error || !convs) return []
-
-  // Lấy thông tin user profiles tương ứng
   const userIds = Array.from(new Set(convs.map((c) => c.user_id)))
   const { data: profiles } = await supabase
     .from('profiles')
@@ -423,7 +570,37 @@ export async function getAdminChatList(
 }
 
 /**
- * 8. Tải ảnh lên Storage Bucket 'chat-attachments'
+ * 7b. Lấy chi tiết 1 cuộc hội thoại kèm user_profile cho Admin khi có hội thoại mới từ Realtime
+ */
+export async function getAdminConversationById(
+  conversationId: string
+): Promise<Conversation | null> {
+  const auth = await requireAdminUser()
+  if (!auth.ok) return null
+  const { supabase } = auth
+
+  const { data: conv } = await supabase
+    .from('conversations')
+    .select('*')
+    .eq('id', conversationId)
+    .maybeSingle()
+
+  if (!conv) return null
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, avatar_url, kyc_status')
+    .eq('id', conv.user_id)
+    .maybeSingle()
+
+  return {
+    ...(conv as Conversation),
+    user_profile: profile || null,
+  }
+}
+
+/**
+ * 8. Tải ảnh lên Storage Bucket 'chat-attachments' (đã kiểm thực đăng nhập, MIME & dung lượng)
  */
 export async function uploadChatImage(formData: FormData): Promise<{
   success: boolean
@@ -431,19 +608,37 @@ export async function uploadChatImage(formData: FormData): Promise<{
   error?: string
 }> {
   const supabase = await createClient()
-  const file = formData.get('file') as File | Blob | null
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
+  if (!user) {
+    return { success: false, error: 'Vui lòng đăng nhập để gửi ảnh' }
+  }
+
+  const file = formData.get('file') as File | Blob | null
   if (!file) {
     return { success: false, error: 'Không tìm thấy tệp tải lên' }
   }
 
+  if (file.size > 10 * 1024 * 1024) {
+    return { success: false, error: 'Ảnh vượt quá giới hạn 10MB' }
+  }
+
+  const mimeType = file.type || 'image/webp'
+  const allowedMimes = ['image/webp', 'image/jpeg', 'image/png', 'image/gif']
+  if (!allowedMimes.includes(mimeType)) {
+    return { success: false, error: 'Định dạng ảnh không được hỗ trợ' }
+  }
+
   try {
-    const filename = `chat/${Date.now()}-${Math.random().toString(36).substring(7)}.webp`
+    const ext = mimeType.split('/')[1] || 'webp'
+    const filename = `chat/${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
 
     const { error: uploadError } = await supabase.storage
       .from('chat-attachments')
       .upload(filename, file, {
-        contentType: 'image/webp',
+        contentType: mimeType,
         upsert: false,
       })
 

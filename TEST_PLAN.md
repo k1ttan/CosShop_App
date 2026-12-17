@@ -123,14 +123,41 @@
 
 ---
 
+### Nhóm 8: Kiểm Thử Tối Ưu Hiệu Năng & Nghiệp Vụ Tin Nhắn Realtime (`TC-CHAT-01` → `TC-CHAT-08`)
+
+| ID | Mức ưu tiên | Tier | Hạng mục tối ưu Chat | Các bước & Điều kiện kiểm thử | Kết quả mong đợi | Cách tự động hóa | Trạng thái |
+| :--- | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
+| **TC-CHAT-01** | **P0** | Tier 1 | Đồng bộ Optimistic & Race Condition Realtime vs HTTP | Gửi tin tạm `temp-*`; kiểm tra cả 2 luồng: (a) Server trả về trước Realtime, (b) Realtime `INSERT` đến trước Server Action | Không bị nhân đôi bong bóng, giữ nguyên `reply_to` và `context_data`, xóa cờ `optimistic` | `test:unit` (`chat-helpers`) | ✅ **PASS** |
+| **TC-CHAT-02** | **P0** | Tier 1 | Hydrate `reply_to` & `context_data` cục bộ `0ms` | Payload Realtime thô chỉ chứa `reply_to_id` và `context_id` | `mergeIncomingMessage` tự nối nội dung tin gốc và thẻ ngữ cảnh từ bộ nhớ cục bộ trong `0ms`, chống trùng ID | `test:unit` (`chat-helpers`) | ✅ **PASS** |
+| **TC-CHAT-03** | **P1** | Tier 1 | Phân trang Cursor (`prependOlderMessages`) & Sắp xếp Sidebar | Tải trang tin nhắn cũ hơn (`before: created_at`, `limit = 50`) và cập nhật thứ tự hội thoại Admin | Ghép tin nhắn cũ lên đầu không trùng biên; hội thoại có tin mới nhất tự nhảy lên đầu danh sách | `test:unit` (`chat-helpers`) | ✅ **PASS** |
+| **TC-CHAT-04** | **P0** | Tier 2 | Lazy Summary & Giữ Cache khi Đóng/Mở `FloatingChatWidget` | 1. Tải trang chủ khi chưa mở chat<br>2. Mở hộp chat lần đầu<br>3. Đóng/Thu nhỏ rồi mở lại | Đóng chat chỉ gọi `getUserChatSummary` (tổng 2 action riêng biệt gồm `NotificationBell` + summary, không tải lịch sử); mở lần đầu `1018ms` (`1` action); mở lại **`34ms`** (`0` action, `spinner=false`) | `test:chat:local` | ✅ **PASS** |
+| **TC-CHAT-05** | **P0** | Tier 2 | Chuyển đổi hội thoại `0ms` & Không chặn `markChatAsRead` trên `AdminChatStudio` | 1. Mở tab `Tin Nhắn` tại `/dashboard`<br>2. Bấm chuyển qua lại giữa các khách hàng | Khởi tạo `2352ms` (chỉ `2` action thay vì waterfall 4× list + block read-mark, tải `4` hội thoại); chuyển lại hội thoại đã xem **`19ms`** (`0` action, `spinner=false`) | `test:chat:local` | ✅ **PASS** |
+| **TC-CHAT-06** | **P0** | Tier 2 | Phản hồi Optimistic `0ms` & Gửi kèm Thẻ Ngữ Cảnh / Trích dẫn | Khách bấm `"Nhắn shop"` từ trang sản phẩm → gửi tin; Admin bấm `Trả lời tin nhắn` phản hồi lại | Optimistic Khách **`22ms`**, Admin **`18ms`**; thẻ ngữ cảnh sản phẩm giữ nguyên sau khi DB xác nhận, không trùng bong bóng; tin Realtime về Khách (`81ms`) tự hydrate khung trích dẫn (`quotedHydrated=true`) | `test:chat:local` | ✅ **PASS** |
+| **TC-CHAT-07** | **P1** | Tier 2 | Cập nhật Realtime Sidebar Admin (`useAdminConversationsRealtime`) | Khách gửi tin nhắn mới trong lúc Admin đang mở `AdminChatStudio` | Cột trái của Admin tự cập nhật preview và đẩy khách lên đầu danh sách sau **`306ms`** mà không cần reload trang | `test:chat:local` | ✅ **PASS** |
+| **TC-CHAT-08** | **P1** | Tier 2 | Nén WebP (`URL.createObjectURL`) & Upload nhiều ảnh song song | Đính kèm 2 ảnh PNG trong khung chat và bấm Gửi | Nén WebP + upload song song `Promise.all` lên `chat-attachments` + lưu DB + render hoàn chỉnh trong **`2614ms`**; khung ảnh đúng `border-radius: 6px`, `object-fit: contain`, `0` console/page/5xx error | `test:chat:local` | ✅ **PASS** |
+
+---
+
 ## 4. TIÊU CHÍ NGHIỆM THU (EXIT CRITERIA)
-- **Tỷ lệ đạt tổng hợp:** **39/39 Test Case PASS (100%)** across Unit Tests (`8/8`), Production HTTP/Security/CSS Audit (`13/13`), và Headless Edge E2E Tier 1 + Customer + Admin (`6/6`).
-- **Bảo mật & UI cốt lõi:** **100% PASS** (RLS privilege escalation HTTP `400`, Customer RBAC `403`, Admin `/dashboard` & APIs `200`, Unauthenticated `401`/`307`, không lộ PII/CCCD, HMAC webhook reject `400`, màu nút + hover + bo góc `10px`/`6px` + ảnh `object-contain` + font `Be Vietnam Pro` đạt chuẩn).
+- **Tỷ lệ đạt hiện tại:** **47/47 Test Case PASS (100%)** (gồm `13/13` Unit Tests, `13/13` Production HTTP/Security/CSS Audit, `6/6` Edge E2E Production, và `5/5` Local Chat Optimization E2E `TC-CHAT-04..08` + Stability Check).
+- **Bảo mật, Hiệu năng Chat & UI cốt lõi:** **100% PASS** (`0` uncaught `pageerror`, `0` `console.error`, `0` HTTP `5xx`).
 
 ---
 
 ## 5. BÁO CÁO KẾT QUẢ & CÁC SỬA ĐỔI ĐÃ THỰC HIỆN
 
-1. **Đã sửa lỗi Guest `401` ở [`CartDrawer.tsx`](file:///d:/Work/Cos-app/src/components/booking/CartDrawer.tsx) & [`CheckoutClient.tsx`](file:///d:/Work/Cos-app/src/components/checkout/CheckoutClient.tsx):** Kiểm tra `supabase.auth.getSession()` trước khi gọi `fetch('/api/profile')` để khách vãng lai không bị log lỗi `401 Unauthorized` trên console trình duyệt (đã xác nhận `tsc --noEmit`, `npm run test:unit` và `npm run build` đều `0` lỗi).
-2. **Xác nhận tài khoản Admin thực (`admin@cosrent.vn`):** Đăng nhập thành công trên Production, kiểm chứng đủ 5 tab quản trị, 4 API Admin và hàm RPC chống trùng lịch `check_booking_availability`.
-3. **Báo cáo đầy đủ:** Đã xuất kèm tài liệu báo cáo chi tiết (`test_report.md`).
+1. **Đã sửa lỗi Guest `401` ở [`CartDrawer.tsx`](file:///d:/Work/Cos-app/src/components/booking/CartDrawer.tsx) & [`CheckoutClient.tsx`](file:///d:/Work/Cos-app/src/components/checkout/CheckoutClient.tsx).**
+2. **Đã tối ưu toàn diện hệ thống Tin nhắn Khách hàng ↔ Admin ([`chat-actions.ts`](file:///d:/Work/Cos-app/src/lib/supabase/chat-actions.ts), [`FloatingChatWidget.tsx`](file:///d:/Work/Cos-app/src/components/chat/FloatingChatWidget.tsx), [`AdminChatStudio.tsx`](file:///d:/Work/Cos-app/src/components/admin/AdminChatStudio.tsx), [`useChatRealtime.ts`](file:///d:/Work/Cos-app/src/hooks/useChatRealtime.ts), [`ChatMessageItem.tsx`](file:///d:/Work/Cos-app/src/components/chat/ChatMessageItem.tsx), [`chat-helpers.ts`](file:///d:/Work/Cos-app/src/lib/utils/chat-helpers.ts), [`image-compression.ts`](file:///d:/Work/Cos-app/src/lib/utils/image-compression.ts)):**
+   - Triệt tiêu lỗi **xóa trắng & tải lại từ đầu mỗi lần bấm mở/đóng/thu nhỏ** `FloatingChatWidget` (do `isOpen`/`isMinimized` nằm trong dependency của `useEffect` reset state).
+   - Triệt tiêu lỗi **`AdminChatStudio` gọi `getAdminChatList` 3–4 lần khi khởi tạo & gọi lại toàn bộ danh sách mỗi lần click đổi khách hàng**, đồng thời bỏ `await markChatAsRead` đang giữ kẹt màn hình `"Đang tải tin nhắn..."`.
+   - Bổ sung **bộ nhớ đệm theo từng hội thoại (`messagesCacheRef`)** + **phân trang cursor 50 tin gần nhất** + **truy vấn song song `Promise.all`** (giảm số vòng lặp mạng DB từ 4–6 lượt tuần tự xuống 1–2 lượt).
+   - Bổ sung **Optimistic UI `0ms`**, upload nhiều ảnh song song, tự nối `reply_to` & `context_data` cho tin Realtime, `React.memo(ChatMessageItem)` chống re-render khi gõ phím, và kênh `useAdminConversationsRealtime` cập nhật danh sách khách bên trái theo thời gian thực.
+
+---
+
+## 6. KẾT QUẢ KIỂM THỬ LOCAL CHAT E2E (`npm run test:chat:local`)
+- **Môi trường:** Bản build production chạy local tại `http://127.0.0.1:3000` (`.next/standalone/server.js`) kết nối trực tiếp Supabase.
+- **Kết quả chạy thực tế:**
+  - `npm run test:unit`: **13/13 PASS** (`123ms`).
+  - `npm run test:chat:local` ([`chat-performance.test.mjs`](file:///d:/Work/Cos-app/tests/e2e/chat-performance.test.mjs)): **5/5 PASS** (`29.7s`), `0` console error, `0` page error, `0` HTTP `5xx`.
+  - Bản tối ưu hiện đang ở local (chưa commit/push lên `origin/main`, chờ xác nhận từ Human).

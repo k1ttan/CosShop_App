@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { memo } from 'react'
 import Link from 'next/link'
 import type { ChatMessage, QuotedMessagePreview } from '@/types/chat'
 
@@ -11,7 +11,16 @@ interface ChatMessageItemProps {
   onOpenImages: (images: string[], index: number) => void
 }
 
-export function ChatMessageItem({
+function formatMessageTime(isoString: string): string {
+  try {
+    const d = new Date(isoString)
+    return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+  } catch {
+    return ''
+  }
+}
+
+export const ChatMessageItem = memo(function ChatMessageItem({
   message,
   isOwn,
   onReply,
@@ -26,15 +35,6 @@ export function ChatMessageItem({
       setTimeout(() => {
         el.classList.remove('ring-2', 'ring-pink-500', 'ring-offset-2')
       }, 1500)
-    }
-  }
-
-  const formatTime = (isoString: string) => {
-    try {
-      const d = new Date(isoString)
-      return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-    } catch {
-      return ''
     }
   }
 
@@ -114,7 +114,9 @@ export function ChatMessageItem({
 
         {/* Bong bóng tin nhắn */}
         <div
-          className={`rounded-control shadow-sm text-sm break-words ${
+          className={`rounded-control shadow-sm text-sm break-words transition-opacity ${
+            message.optimistic ? 'opacity-70' : 'opacity-100'
+          } ${
             !message.content && message.image_urls?.length ? 'p-2' : 'px-3.5 py-2'
           } ${
             isOwn
@@ -179,10 +181,10 @@ export function ChatMessageItem({
 
           {/* Thời gian gửi */}
           <div className="text-[10px] mt-1 text-right select-none text-ink-secondary font-medium">
-            {formatTime(message.created_at)}
+            {message.optimistic ? 'Đang gửi...' : formatMessageTime(message.created_at)}
           </div>
         </div>
       </div>
     </div>
   )
-}
+})

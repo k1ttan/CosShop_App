@@ -56,6 +56,12 @@ export interface ChatMessage {
   context_data?: ContextCardData | null
   is_read: boolean
   created_at: string
+  optimistic?: boolean
+}
+
+export interface PaginatedMessagesResult {
+  messages: ChatMessage[]
+  hasMore: boolean
 }
 
 export interface SendMessagePayload {

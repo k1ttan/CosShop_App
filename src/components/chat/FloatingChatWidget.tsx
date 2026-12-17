@@ -6,16 +6,24 @@ import { createClient } from '@/lib/supabase/client'
 import { useChatStore } from '@/store/useChatStore'
 import { useChatRealtime } from '@/hooks/useChatRealtime'
 import {
+  getUserChatSummary,
   getOrCreateUserConversation,
+  fetchConversationMessagesPage,
+  hydrateChatContextCard,
   sendChatMessage,
   markChatAsRead,
   startNewConversationSession,
   uploadChatImage,
 } from '@/lib/supabase/chat-actions'
 import { compressImageToWebP } from '@/lib/utils/image-compression'
+import {
+  mergeIncomingMessage,
+  replaceOptimisticMessage,
+  prependOlderMessages,
+} from '@/lib/utils/chat-helpers'
 import { ChatMessageItem } from './ChatMessageItem'
 import { ChatLightbox } from './ChatLightbox'
-import type { Conversation, ChatMessage } from '@/types/chat'
+import type { Conversation, ChatMessage, QuotedMessagePreview } from '@/types/chat'
 
 export function FloatingChatWidget() {
   const router = useRouter()
@@ -38,11 +46,14 @@ export function FloatingChatWidget() {
   const [userId, setUserId] = useState<string | null>(null)
   const [conversation, setConversation] = useState<Conversation | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [hasMoreMessages, setHasMoreMessages] = useState(false)
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false)
   const [inputText, setInputText] = useState('')
   const [selectedImages, setSelectedImages] = useState<File[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
   const [isSending, setIsSending] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
 
   // Lightbox state
@@ -50,79 +61,93 @@ export function FloatingChatWidget() {
   const [lightboxIndex, setLightboxIndex] = useState(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
 
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // 1. Kiểm tra trạng thái đăng nhập của người dùng & Lắng nghe đăng xuất
+  // Refs ngăn re-fetch trùng lặp khi đóng/mở/thu nhỏ cửa sổ chat
+  const prevUserIdRef = useRef<string | null | undefined>(undefined)
+  const hasLoadedFullMessagesRef = useRef(false)
+  const isFetchingFullRef = useRef(false)
+  const isOpenRef = useRef(isOpen)
+  isOpenRef.current = isOpen
+  const isMinimizedRef = useRef(isMinimized)
+  isMinimizedRef.current = isMinimized
+
+  const clearLocalDraftsAndMessages = useCallback(() => {
+    setConversation(null)
+    setMessages([])
+    setHasMoreMessages(false)
+    setInputText('')
+    setSelectedImages([])
+    setImagePreviews((prev) => {
+      prev.forEach((url) => URL.revokeObjectURL(url))
+      return []
+    })
+    setSendError(null)
+    setReplyingTo(null)
+    hasLoadedFullMessagesRef.current = false
+    isFetchingFullRef.current = false
+  }, [setReplyingTo])
+
+  // 1. Đọc session tức thì từ cookie (0ms) & lắng nghe đổi tài khoản / đăng xuất
   useEffect(() => {
+    let mounted = true
     const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUserId(user ? user.id : null)
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted) return
+      setUserId(session?.user?.id ?? null)
     })
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      const currentId = session?.user ? session.user.id : null
-      setUserId(currentId)
+      if (!mounted) return
+      const nextId = session?.user?.id ?? null
+      setUserId(nextId)
 
-      // Khi đăng xuất (SIGNED_OUT) hoặc không còn session: Xóa sạch toàn bộ dữ liệu chat cũ
-      if (event === 'SIGNED_OUT' || !session?.user) {
-        setConversation(null)
-        setMessages([])
-        setInputText('')
-        setSelectedImages([])
-        setImagePreviews([])
-        setReplyingTo(null)
+      if (event === 'SIGNED_OUT' || !nextId) {
+        clearLocalDraftsAndMessages()
         useChatStore.getState().resetChatState()
       }
     })
 
-    return () => subscription.unsubscribe()
-  }, [setReplyingTo])
-
-  // 2. Nạp dữ liệu hội thoại khi mở khung chat hoặc khi login
-  const loadConversationData = useCallback(async () => {
-    if (!userId) return
-    setIsLoading(true)
-    try {
-      const res = await getOrCreateUserConversation()
-      if (res.conversation) {
-        setConversation(res.conversation)
-        setMessages(res.messages)
-        setUnreadCount(res.conversation.user_unread_count || 0)
-
-        // Nếu đang mở chat, đánh dấu đã đọc
-        if (isOpen && !isMinimized) {
-          markChatAsRead(res.conversation.id, 'user')
-          resetUnreadCount()
-        }
-      }
-    } catch (err) {
-      console.warn('Lỗi tải cuộc hội thoại:', err)
-    } finally {
-      setIsLoading(false)
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
     }
-  }, [userId, isOpen, isMinimized, setUnreadCount, resetUnreadCount])
+  }, [clearLocalDraftsAndMessages])
 
-  // 3. Reset ngay lập tức dữ liệu cũ khi đổi tài khoản / đăng xuất
+  // 2. Khi userId thực sự thay đổi: reset dữ liệu cũ & chỉ nạp tóm tắt nhẹ nếu chat đang đóng
   useEffect(() => {
-    // Luôn dọn dẹp tin nhắn và hội thoại cũ trước khi nạp user mới
-    setConversation(null)
-    setMessages([])
-    setInputText('')
-    setSelectedImages([])
-    setImagePreviews([])
-    setReplyingTo(null)
+    if (prevUserIdRef.current === userId) return
+    prevUserIdRef.current = userId
 
-    if (userId) {
-      loadConversationData()
-    } else {
+    clearLocalDraftsAndMessages()
+
+    if (!userId) {
       useChatStore.getState().resetChatState()
+      return
     }
-  }, [userId, loadConversationData, setReplyingTo])
 
-  // 3. Tự động cuộn xuống cuối khi có tin nhắn mới
+    let cancelled = false
+    // Nếu khung chat chưa mở, chỉ lấy summary 1 query nhẹ (không tải lịch sử tin nhắn, không tạo dòng rỗng)
+    if (!isOpenRef.current) {
+      getUserChatSummary()
+        .then((res) => {
+          if (cancelled || !res.conversation) return
+          setConversation((prev) => prev ?? res.conversation)
+          setUnreadCount(res.conversation.user_unread_count || 0)
+        })
+        .catch(() => {})
+    }
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId, clearLocalDraftsAndMessages, setUnreadCount])
+
   const scrollToBottom = useCallback((smooth = true) => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({
@@ -131,37 +156,118 @@ export function FloatingChatWidget() {
     }
   }, [])
 
+  // 3. Chỉ nạp toàn bộ tin nhắn 1 LẦN DUY NHẤT khi người dùng thực sự mở cửa sổ chat
   useEffect(() => {
-    if (isOpen && !isMinimized) {
-      scrollToBottom(false)
-      if (conversation) {
-        markChatAsRead(conversation.id, 'user')
-        resetUnreadCount()
-      }
-    }
-  }, [isOpen, isMinimized, messages.length, conversation, resetUnreadCount, scrollToBottom])
+    if (!userId || !isOpen || isMinimized) return
+    if (hasLoadedFullMessagesRef.current || isFetchingFullRef.current) return
 
-  // 4. Lắng nghe Realtime
+    let cancelled = false
+    isFetchingFullRef.current = true
+    setIsLoading(true)
+
+    getOrCreateUserConversation()
+      .then((res) => {
+        if (cancelled) return
+        hasLoadedFullMessagesRef.current = true
+        if (res.conversation) {
+          const unread = res.conversation.user_unread_count || 0
+          setConversation({ ...res.conversation, user_unread_count: 0 })
+          setMessages(res.messages)
+          setHasMoreMessages(res.hasMore)
+          resetUnreadCount()
+
+          if (unread > 0) {
+            void markChatAsRead(res.conversation.id, 'user')
+          }
+          requestAnimationFrame(() => scrollToBottom(false))
+        }
+      })
+      .catch((err) => {
+        console.warn('Lỗi tải cuộc hội thoại:', err)
+      })
+      .finally(() => {
+        isFetchingFullRef.current = false
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [userId, isOpen, isMinimized, resetUnreadCount, scrollToBottom])
+
+  // 4. Khi mở lại từ trạng thái thu nhỏ/đóng (đã có sẵn cache trong RAM): cuộn xuống & xóa badge chưa đọc nếu cần
+  useEffect(() => {
+    if (!isOpen || isMinimized || !conversation) return
+
+    requestAnimationFrame(() => scrollToBottom(false))
+
+    if (unreadCount > 0 || (conversation.user_unread_count ?? 0) > 0) {
+      resetUnreadCount()
+      setConversation((prev) => (prev ? { ...prev, user_unread_count: 0 } : prev))
+      void markChatAsRead(conversation.id, 'user')
+    }
+  }, [isOpen, isMinimized, conversation, unreadCount, resetUnreadCount, scrollToBottom])
+
+  // 5. Phân trang: Tải thêm các tin nhắn cũ hơn
+  const handleLoadOlderMessages = useCallback(async () => {
+    if (!conversation || isLoadingOlder || !hasMoreMessages || messages.length === 0) return
+    const oldestCreatedAt = messages[0].created_at
+    const container = messagesContainerRef.current
+    const prevScrollHeight = container?.scrollHeight ?? 0
+
+    setIsLoadingOlder(true)
+    try {
+      const page = await fetchConversationMessagesPage(conversation.id, {
+        before: oldestCreatedAt,
+      })
+      setMessages((prev) => prependOlderMessages(prev, page.messages))
+      setHasMoreMessages(page.hasMore)
+
+      requestAnimationFrame(() => {
+        if (container) {
+          container.scrollTop = container.scrollHeight - prevScrollHeight
+        }
+      })
+    } catch (err) {
+      console.warn('Lỗi tải tin nhắn cũ:', err)
+    } finally {
+      setIsLoadingOlder(false)
+    }
+  }, [conversation, isLoadingOlder, hasMoreMessages, messages])
+
+  // 6. Lắng nghe Realtime (kèm tự giải quyết reply_to cục bộ & hydrate thẻ ngữ cảnh)
   useChatRealtime({
     conversationId: conversation?.id || null,
     currentUserId: userId,
     onNewMessage: (newMsg) => {
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === newMsg.id)) return prev
-        return [...prev, newMsg]
-      })
+      setMessages((prev) => mergeIncomingMessage(prev, newMsg))
 
-      if (isOpen && !isMinimized && conversation) {
-        markChatAsRead(conversation.id, 'user')
-        resetUnreadCount()
-      } else {
-        useChatStore.getState().incrementUnreadCount()
+      if (newMsg.context_type && newMsg.context_id && !newMsg.context_data) {
+        void hydrateChatContextCard(newMsg.context_type, newMsg.context_id).then((ctx) => {
+          if (!ctx) return
+          setMessages((prev) =>
+            prev.map((m) => (m.id === newMsg.id ? { ...m, context_data: ctx } : m))
+          )
+        })
       }
-      setTimeout(() => scrollToBottom(true), 100)
+
+      const isFromAdmin = newMsg.sender_role === 'admin'
+      if (isFromAdmin) {
+        if (isOpenRef.current && !isMinimizedRef.current && conversation) {
+          void markChatAsRead(conversation.id, 'user')
+          resetUnreadCount()
+        } else {
+          useChatStore.getState().incrementUnreadCount()
+        }
+      }
+
+      if (isOpenRef.current && !isMinimizedRef.current) {
+        setTimeout(() => scrollToBottom(true), 60)
+      }
     },
   })
 
-  // 5. Xử lý mở Chat (Kiểm tra đăng nhập)
+  // 7. Xử lý mở Chat (Kiểm tra đăng nhập)
   const handleToggleClick = () => {
     if (!userId) {
       setShowLoginPrompt(true)
@@ -170,26 +276,21 @@ export function FloatingChatWidget() {
     toggleChat()
   }
 
-  // 6. Xử lý chọn ảnh đính kèm
+  // 8. Xử lý chọn ảnh đính kèm
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
     if (!files.length) return
 
-    // Giới hạn tối đa 3 ảnh
     const validImages = files
       .filter((f) => f.type.startsWith('image/'))
       .slice(0, 3 - selectedImages.length)
 
     if (validImages.length === 0) return
 
-    const newSelected = [...selectedImages, ...validImages]
-    setSelectedImages(newSelected)
-
-    // Tạo preview URL
+    setSelectedImages((prev) => [...prev, ...validImages])
     const newPreviews = validImages.map((file) => URL.createObjectURL(file))
     setImagePreviews((prev) => [...prev, ...newPreviews])
 
-    // Reset input
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -199,41 +300,76 @@ export function FloatingChatWidget() {
     setImagePreviews((prev) => prev.filter((_, i) => i !== index))
   }
 
-  // 7. Gửi tin nhắn
+  // 9. Gửi tin nhắn: Optimistic UI 0ms + Nén/Upload ảnh song song
   const handleSend = async () => {
     if ((!inputText.trim() && selectedImages.length === 0) || !conversation || isSending) {
       return
     }
 
     setIsSending(true)
+    setSendError(null)
+
     const textToSend = inputText.trim()
     const imagesToUpload = [...selectedImages]
+    const localPreviewUrls = [...imagePreviews]
     const currentReplyingTo = replyingTo
     const currentContext = activeContext
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 
-    // Dọn dẹp form trước để UI phản hồi mượt mà
+    // Hiển thị ngay bong bóng tin nhắn tạm (0ms)
+    const optimisticMsg: ChatMessage = {
+      id: tempId,
+      conversation_id: conversation.id,
+      sender_id: userId,
+      sender_role: 'user',
+      content: textToSend || null,
+      image_urls: localPreviewUrls,
+      reply_to_id: currentReplyingTo?.id || null,
+      reply_to: currentReplyingTo,
+      context_type: currentContext?.type || null,
+      context_id: currentContext?.id || null,
+      context_data: currentContext
+        ? {
+            type: currentContext.type,
+            id: currentContext.id,
+            title: currentContext.title,
+            subtitle: currentContext.subtitle,
+            image: currentContext.image,
+            price: currentContext.price,
+            status: currentContext.status,
+          }
+        : null,
+      is_read: false,
+      created_at: new Date().toISOString(),
+      optimistic: true,
+    }
+
+    setMessages((prev) => [...prev, optimisticMsg])
     setInputText('')
     setSelectedImages([])
     setImagePreviews([])
     setReplyingTo(null)
     clearContext()
+    requestAnimationFrame(() => scrollToBottom(true))
 
     try {
-      const uploadedUrls: string[] = []
+      // Nén & upload toàn bộ ảnh đính kèm SONG SONG (nhanh gấp 3 lần khi gửi nhiều ảnh)
+      const uploadedUrls =
+        imagesToUpload.length > 0
+          ? await Promise.all(
+              imagesToUpload.map(async (file) => {
+                const compressedBlob = await compressImageToWebP(file)
+                const formData = new FormData()
+                formData.append('file', compressedBlob, `${file.name.split('.')[0]}.webp`)
+                const res = await uploadChatImage(formData)
+                if (!res.success || !res.url) {
+                  throw new Error(res.error || 'Tải ảnh thất bại')
+                }
+                return res.url
+              })
+            )
+          : []
 
-      // Nén ảnh client-side và tải lên Storage
-      for (const file of imagesToUpload) {
-        const compressedBlob = await compressImageToWebP(file)
-        const formData = new FormData()
-        formData.append('file', compressedBlob, `${file.name.split('.')[0]}.webp`)
-
-        const res = await uploadChatImage(formData)
-        if (res.success && res.url) {
-          uploadedUrls.push(res.url)
-        }
-      }
-
-      // Gửi tin nhắn lên DB
       const result = await sendChatMessage({
         conversation_id: conversation.id,
         content: textToSend,
@@ -244,29 +380,33 @@ export function FloatingChatWidget() {
       })
 
       if (result.success && result.message) {
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === result.message!.id)) return prev
-          return [...prev, result.message!]
-        })
-        scrollToBottom(true)
-      } else if (result.error) {
-        console.warn('Lỗi gửi tin nhắn:', result.error)
+        setMessages((prev) => replaceOptimisticMessage(prev, tempId, result.message!))
+      } else {
+        throw new Error(result.error || 'Không thể gửi tin nhắn')
       }
-    } catch (err) {
-      console.warn('Lỗi trong luồng gửi tin:', err)
+    } catch (err: unknown) {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId))
+      if (textToSend) {
+        setInputText((cur) => cur || textToSend)
+      }
+      setSendError(err instanceof Error ? err.message : 'Lỗi gửi tin nhắn, vui lòng thử lại.')
     } finally {
+      localPreviewUrls.forEach((url) => URL.revokeObjectURL(url))
       setIsSending(false)
     }
   }
 
-  // 8. Bắt đầu phiên hỗ trợ mới khi phiên cũ đã đóng
+  // 10. Bắt đầu phiên hỗ trợ mới khi phiên cũ đã đóng
   const handleStartNewSession = async () => {
     setIsLoading(true)
+    setSendError(null)
     try {
       const res = await startNewConversationSession()
       if (res.conversation) {
         setConversation(res.conversation)
         setMessages([])
+        setHasMoreMessages(false)
+        hasLoadedFullMessagesRef.current = true
       }
     } catch (err) {
       console.warn('Lỗi mở phiên mới:', err)
@@ -275,11 +415,19 @@ export function FloatingChatWidget() {
     }
   }
 
-  const handleOpenLightbox = (images: string[], index: number) => {
+  // Ổn định tham chiếu callback cho React.memo(ChatMessageItem)
+  const handleReplyMessage = useCallback(
+    (quote: QuotedMessagePreview) => {
+      setReplyingTo(quote)
+    },
+    [setReplyingTo]
+  )
+
+  const handleOpenLightbox = useCallback((images: string[], index: number) => {
     setLightboxImages(images)
     setLightboxIndex(index)
     setIsLightboxOpen(true)
-  }
+  }, [])
 
   const isAuthPage =
     pathname === '/login' ||
@@ -293,14 +441,12 @@ export function FloatingChatWidget() {
     pathname === '/admin' ||
     pathname?.startsWith('/admin/')
 
-  // Tự động đóng hộp chat khi người dùng chuyển hướng sang trang đăng nhập/đăng ký hoặc quản trị
   useEffect(() => {
     if (isAuthPage || isAdminPage) {
       closeChat()
     }
   }, [isAuthPage, isAdminPage, closeChat])
 
-  // Không hiển thị bong bóng chat và cửa sổ chat tại trang đăng nhập/đăng ký hoặc trang quản trị
   if (isAuthPage || isAdminPage) {
     return null
   }
@@ -331,7 +477,6 @@ export function FloatingChatWidget() {
             </svg>
           )}
 
-          {/* Huy hiệu số tin nhắn chưa đọc */}
           {unreadCount > 0 && !isOpen && (
             <span className="absolute -top-1 -right-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md animate-pulse">
               {unreadCount > 9 ? '9+' : unreadCount}
@@ -370,7 +515,6 @@ export function FloatingChatWidget() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              {/* Nút Thu nhỏ trên PC */}
               <button
                 onClick={minimizeChat}
                 className="hidden md:inline-flex p-1.5 rounded-control clay-pill-secondary text-ink-secondary hover:text-ink transition-colors"
@@ -381,7 +525,6 @@ export function FloatingChatWidget() {
                 </svg>
               </button>
 
-              {/* Nút Đóng */}
               <button
                 onClick={closeChat}
                 className="p-1.5 rounded-control clay-pill-secondary text-ink-secondary hover:text-ink transition-colors"
@@ -426,7 +569,10 @@ export function FloatingChatWidget() {
           )}
 
           {/* Vùng Tin Nhắn */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-2 bg-transparent">
+          <div
+            ref={messagesContainerRef}
+            className="flex-1 overflow-y-auto p-3.5 space-y-2 bg-transparent"
+          >
             {isLoading ? (
               <div className="h-full flex flex-col items-center justify-center text-ink-secondary text-xs gap-2">
                 <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
@@ -445,18 +591,46 @@ export function FloatingChatWidget() {
                 </p>
               </div>
             ) : (
-              messages.map((msg) => (
-                <ChatMessageItem
-                  key={msg.id}
-                  message={msg}
-                  isOwn={msg.sender_role === 'user'}
-                  onReply={(quote) => setReplyingTo(quote)}
-                  onOpenImages={handleOpenLightbox}
-                />
-              ))
+              <>
+                {hasMoreMessages && (
+                  <div className="text-center pb-1">
+                    <button
+                      type="button"
+                      onClick={handleLoadOlderMessages}
+                      disabled={isLoadingOlder}
+                      className="px-3 py-1 text-[11px] font-bold clay-pill-secondary rounded-control disabled:opacity-50"
+                    >
+                      {isLoadingOlder ? 'Đang tải...' : '⬆ Tải tin nhắn cũ hơn'}
+                    </button>
+                  </div>
+                )}
+                {messages.map((msg) => (
+                  <ChatMessageItem
+                    key={msg.id}
+                    message={msg}
+                    isOwn={msg.sender_role === 'user'}
+                    onReply={handleReplyMessage}
+                    onOpenImages={handleOpenLightbox}
+                  />
+                ))}
+              </>
             )}
             <div ref={messagesEndRef} />
           </div>
+
+          {/* Thông báo lỗi gửi tin nếu có */}
+          {sendError && (
+            <div className="px-3.5 py-2 clay-cushion-pink border-t border-[var(--border)] flex items-center justify-between text-xs font-bold">
+              <span className="truncate pr-2">⚠ {sendError}</span>
+              <button
+                type="button"
+                onClick={() => setSendError(null)}
+                className="font-black text-ink-secondary hover:text-ink"
+              >
+                ✕
+              </button>
+            </div>
+          )}
 
           {/* Banner Thông Báo Khi Phiên Đã Đóng */}
           {conversation?.status === 'closed' && (
@@ -476,7 +650,6 @@ export function FloatingChatWidget() {
           {/* Khung Nhập Liệu (Chỉ hiện khi phiên 'active') */}
           {conversation?.status !== 'closed' && (
             <div className="p-3 clay-surface border-t border-[var(--border)]">
-              {/* Thanh hiển thị tin đang trả lời (Quote Banner) */}
               {replyingTo && (
                 <div className="mb-2 px-3 py-1.5 rounded-control clay-cushion-pink flex items-center justify-between text-xs animate-in fade-in text-ink">
                   <div className="truncate pr-2">
@@ -496,7 +669,6 @@ export function FloatingChatWidget() {
                 </div>
               )}
 
-              {/* Hàng ảnh xem trước trước khi gửi */}
               {imagePreviews.length > 0 && (
                 <div className="flex gap-2 mb-2 p-1 overflow-x-auto">
                   {imagePreviews.map((preview, idx) => (
@@ -514,9 +686,7 @@ export function FloatingChatWidget() {
                 </div>
               )}
 
-              {/* Ô gõ tin nhắn + nút gửi */}
               <div className="flex items-center gap-2">
-                {/* Nút chọn ảnh */}
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -541,14 +711,13 @@ export function FloatingChatWidget() {
                   </svg>
                 </button>
 
-                {/* Input nhập tin */}
                 <textarea
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault()
-                      handleSend()
+                      void handleSend()
                     }
                   }}
                   rows={1}
@@ -556,9 +725,8 @@ export function FloatingChatWidget() {
                   className="flex-1 max-h-24 resize-none clay-inset-well rounded-control px-3.5 py-2 text-xs outline-none text-ink placeholder-ink-secondary font-medium"
                 />
 
-                {/* Nút Gửi */}
                 <button
-                  onClick={handleSend}
+                  onClick={() => void handleSend()}
                   disabled={isSending || (!inputText.trim() && selectedImages.length === 0)}
                   className="p-2.5 clay-pill-primary transition-opacity disabled:opacity-40 flex items-center justify-center shrink-0"
                   aria-label="Gửi tin nhắn"

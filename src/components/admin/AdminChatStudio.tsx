@@ -1,29 +1,51 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
   getAdminChatList,
-  fetchConversationMessages,
+  getAdminConversationById,
+  fetchConversationMessagesPage,
+  hydrateChatContextCard,
   sendChatMessage,
   markChatAsRead,
   archiveConversation,
   uploadChatImage,
 } from '@/lib/supabase/chat-actions'
-import { useChatRealtime } from '@/hooks/useChatRealtime'
+import {
+  useChatRealtime,
+  useAdminConversationsRealtime,
+  playChimeSound,
+} from '@/hooks/useChatRealtime'
 import { compressImageToWebP } from '@/lib/utils/image-compression'
+import {
+  buildMessagePreviewText,
+  mergeIncomingMessage,
+  replaceOptimisticMessage,
+  prependOlderMessages,
+  sortConversationsByLatest,
+} from '@/lib/utils/chat-helpers'
 import { ChatMessageItem } from '@/components/chat/ChatMessageItem'
 import { ChatLightbox } from '@/components/chat/ChatLightbox'
-import type { Conversation, ChatMessage, QuotedMessagePreview } from '@/types/chat'
+import type {
+  Conversation,
+  ChatMessage,
+  QuotedMessagePreview,
+  PaginatedMessagesResult,
+} from '@/types/chat'
 
 export function AdminChatStudio() {
+  const [adminUserId, setAdminUserId] = useState<string | null>(null)
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [activeConvId, setActiveConvId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [hasMoreMessages, setHasMoreMessages] = useState(false)
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false)
   const [filterStatus, setFilterStatus] = useState<'active' | 'closed'>('active')
   const [searchQuery, setSearchQuery] = useState('')
   const [loadingList, setLoadingList] = useState(true)
   const [loadingMessages, setLoadingMessages] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
 
   // Message input state
   const [inputText, setInputText] = useState('')
@@ -37,108 +59,293 @@ export function AdminChatStudio() {
   const [lightboxIndex, setLightboxIndex] = useState(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
 
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // 1. Tải danh sách cuộc hội thoại
-  const loadChatList = useCallback(async () => {
-    try {
-      const data = await getAdminChatList(filterStatus)
-      setConversations(data)
-      // Mặc định chọn hội thoại đầu tiên nếu chưa chọn
-      if (!activeConvId && data.length > 0) {
-        setActiveConvId(data[0].id)
+  // Bộ đệm tin nhắn theo từng hội thoại (chuyển qua lại giữa các khách 0ms) & chống race-condition
+  const messagesCacheRef = useRef<Map<string, PaginatedMessagesResult>>(new Map())
+  const conversationsRef = useRef<Conversation[]>([])
+  conversationsRef.current = conversations
+  const activeConvIdRef = useRef<string | null>(null)
+  activeConvIdRef.current = activeConvId
+  const filterStatusRef = useRef(filterStatus)
+  filterStatusRef.current = filterStatus
+  const loadMessagesSeqRef = useRef(0)
+
+  const updateActiveAndCache = useCallback(
+    (
+      convId: string,
+      updater: (prev: PaginatedMessagesResult) => PaginatedMessagesResult
+    ) => {
+      const cached = messagesCacheRef.current.get(convId) ?? {
+        messages: activeConvIdRef.current === convId ? messages : [],
+        hasMore: activeConvIdRef.current === convId ? hasMoreMessages : false,
       }
-    } catch (err) {
-      console.warn('Lỗi tải danh sách chat:', err)
-    } finally {
-      setLoadingList(false)
-    }
-  }, [filterStatus, activeConvId])
+      const next = updater(cached)
+      messagesCacheRef.current.set(convId, next)
+      if (activeConvIdRef.current === convId) {
+        setMessages(next.messages)
+        setHasMoreMessages(next.hasMore)
+      }
+    },
+    [messages, hasMoreMessages]
+  )
 
+  // 0. Lấy session Admin từ cookie cục bộ (0ms) để phân biệt tin chính mình gửi (không kêu chime thừa)
   useEffect(() => {
-    loadChatList()
-
+    let mounted = true
     const supabase = createClient()
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (mounted) setAdminUserId(session?.user?.id ?? null)
+    })
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return
       if (event === 'SIGNED_OUT' || !session?.user) {
+        messagesCacheRef.current.clear()
+        setAdminUserId(null)
         setConversations([])
         setMessages([])
+        setHasMoreMessages(false)
         setActiveConvId(null)
       } else {
-        loadChatList()
+        setAdminUserId(session.user.id)
       }
     })
 
-    return () => subscription.unsubscribe()
-  }, [filterStatus, loadChatList])
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
+  }, [])
 
-  // 2. Tải tin nhắn của cuộc hội thoại đang chọn
-  const loadMessages = useCallback(async (convId: string) => {
-    setLoadingMessages(true)
+  // 1. Tải danh sách hội thoại (CHỈ chạy khi đổi tab active/closed — không phụ thuộc activeConvId!)
+  const loadChatList = useCallback(async (status: 'active' | 'closed') => {
+    setLoadingList(true)
     try {
-      const msgs = await fetchConversationMessages(convId)
-      setMessages(msgs)
-      await markChatAsRead(convId, 'admin')
-      // Reset unread count trên UI
-      setConversations((prev) =>
-        prev.map((c) => (c.id === convId ? { ...c, admin_unread_count: 0 } : c))
+      const data = await getAdminChatList(status)
+      if (filterStatusRef.current !== status) return
+      setConversations(data)
+      setActiveConvId((prev) =>
+        prev && data.some((c) => c.id === prev) ? prev : data[0]?.id ?? null
       )
     } catch (err) {
-      console.warn('Lỗi tải tin nhắn:', err)
+      console.warn('Lỗi tải danh sách chat:', err)
     } finally {
-      setLoadingMessages(false)
+      if (filterStatusRef.current === status) {
+        setLoadingList(false)
+      }
     }
   }, [])
 
   useEffect(() => {
-    if (activeConvId) {
-      loadMessages(activeConvId)
-    } else {
-      setMessages([])
-    }
-  }, [activeConvId, loadMessages])
+    void loadChatList(filterStatus)
+  }, [filterStatus, loadChatList])
 
-  // 3. Tự động cuộn xuống cuối
   const scrollToBottom = useCallback((smooth = true) => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
     }
   }, [])
 
-  useEffect(() => {
-    scrollToBottom(false)
-  }, [messages.length, scrollToBottom])
+  // 2. Tải tin nhắn của hội thoại đang chọn: Ưu tiên hiển thị ngay từ RAM cache (0ms), không chặn bởi markChatAsRead!
+  const loadMessages = useCallback(
+    async (convId: string) => {
+      const reqSeq = ++loadMessagesSeqRef.current
+      const cached = messagesCacheRef.current.get(convId)
+      const convMeta = conversationsRef.current.find((c) => c.id === convId)
+      const hasUnread = (convMeta?.admin_unread_count ?? 0) > 0
 
-  // 4. Lắng nghe Realtime cho cuộc hội thoại đang chọn
-  useChatRealtime({
-    conversationId: activeConvId,
-    onNewMessage: (newMsg) => {
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === newMsg.id)) return prev
-        return [...prev, newMsg]
-      })
+      if (cached) {
+        setMessages(cached.messages)
+        setHasMoreMessages(cached.hasMore)
+        setLoadingMessages(false)
+        requestAnimationFrame(() => scrollToBottom(false))
 
-      if (activeConvId) {
-        markChatAsRead(activeConvId, 'admin')
+        // Nếu đã có cache và không có tin mới chưa đọc thì không cần gọi lại DB
+        if (!hasUnread) {
+          return
+        }
+      } else {
+        setLoadingMessages(true)
       }
 
-      // Cập nhật lại tin nhắn cuối và sắp xếp danh sách
+      // Đánh dấu đã đọc chạy nền (fire-and-forget), tuyệt đối không giữ spinner "Đang tải..."
+      if (hasUnread) {
+        setConversations((prev) =>
+          prev.map((c) => (c.id === convId ? { ...c, admin_unread_count: 0 } : c))
+        )
+        void markChatAsRead(convId, 'admin')
+      }
+
+      try {
+        const page = await fetchConversationMessagesPage(convId)
+        messagesCacheRef.current.set(convId, page)
+
+        if (reqSeq !== loadMessagesSeqRef.current || activeConvIdRef.current !== convId) {
+          return
+        }
+
+        setMessages(page.messages)
+        setHasMoreMessages(page.hasMore)
+        setLoadingMessages(false)
+        requestAnimationFrame(() => scrollToBottom(false))
+      } catch (err) {
+        console.warn('Lỗi tải tin nhắn:', err)
+        if (reqSeq === loadMessagesSeqRef.current) {
+          setLoadingMessages(false)
+        }
+      }
+    },
+    [scrollToBottom]
+  )
+
+  useEffect(() => {
+    setSendError(null)
+    setReplyingTo(null)
+    if (activeConvId) {
+      void loadMessages(activeConvId)
+    } else {
+      setMessages([])
+      setHasMoreMessages(false)
+    }
+  }, [activeConvId, loadMessages])
+
+  // 3. Phân trang: Tải tin nhắn cũ hơn
+  const handleLoadOlderMessages = useCallback(async () => {
+    if (!activeConvId || isLoadingOlder || !hasMoreMessages || messages.length === 0) return
+    const targetConvId = activeConvId
+    const oldestCreatedAt = messages[0].created_at
+    const container = messagesContainerRef.current
+    const prevScrollHeight = container?.scrollHeight ?? 0
+
+    setIsLoadingOlder(true)
+    try {
+      const olderPage = await fetchConversationMessagesPage(targetConvId, {
+        before: oldestCreatedAt,
+      })
+
+      updateActiveAndCache(targetConvId, (prev) => ({
+        messages: prependOlderMessages(prev.messages, olderPage.messages),
+        hasMore: olderPage.hasMore,
+      }))
+
+      requestAnimationFrame(() => {
+        if (container && activeConvIdRef.current === targetConvId) {
+          container.scrollTop = container.scrollHeight - prevScrollHeight
+        }
+      })
+    } catch (err) {
+      console.warn('Lỗi tải tin nhắn cũ:', err)
+    } finally {
+      setIsLoadingOlder(false)
+    }
+  }, [activeConvId, isLoadingOlder, hasMoreMessages, messages, updateActiveAndCache])
+
+  // 4a. Lắng nghe Realtime cho hội thoại đang mở
+  useChatRealtime({
+    conversationId: activeConvId,
+    currentUserId: adminUserId,
+    onNewMessage: (newMsg) => {
+      updateActiveAndCache(newMsg.conversation_id, (prev) => ({
+        ...prev,
+        messages: mergeIncomingMessage(prev.messages, newMsg),
+      }))
+
+      if (newMsg.context_type && newMsg.context_id && !newMsg.context_data) {
+        void hydrateChatContextCard(newMsg.context_type, newMsg.context_id).then((ctx) => {
+          if (!ctx) return
+          updateActiveAndCache(newMsg.conversation_id, (prev) => ({
+            ...prev,
+            messages: prev.messages.map((m) =>
+              m.id === newMsg.id ? { ...m, context_data: ctx } : m
+            ),
+          }))
+        })
+      }
+
+      if (newMsg.sender_role === 'user' && activeConvIdRef.current === newMsg.conversation_id) {
+        void markChatAsRead(newMsg.conversation_id, 'admin')
+      }
+
       setConversations((prev) =>
-        prev.map((c) =>
-          c.id === newMsg.conversation_id
-            ? {
-                ...c,
-                last_message_at: newMsg.created_at,
-                last_message_preview: newMsg.content || '📷 [Hình ảnh]',
-                admin_unread_count: 0,
-              }
-            : c
+        sortConversationsByLatest(
+          prev.map((c) =>
+            c.id === newMsg.conversation_id
+              ? {
+                  ...c,
+                  last_message_at: newMsg.created_at,
+                  last_message_preview: buildMessagePreviewText(
+                    newMsg.content,
+                    newMsg.image_urls
+                  ),
+                  admin_unread_count: 0,
+                }
+              : c
+          )
         )
       )
-      setTimeout(() => scrollToBottom(true), 100)
+      setTimeout(() => scrollToBottom(true), 60)
+    },
+  })
+
+  // 4b. Lắng nghe Realtime toàn bộ danh sách conversations (cập nhật khách hàng khác nhắn đến)
+  useAdminConversationsRealtime({
+    enabled: true,
+    onConversationChange: (eventType, row) => {
+      if (eventType === 'DELETE') {
+        messagesCacheRef.current.delete(row.id)
+        setConversations((prev) => prev.filter((c) => c.id !== row.id))
+        return
+      }
+
+      const existing = conversationsRef.current.find((c) => c.id === row.id)
+      const isCurrentActive = activeConvIdRef.current === row.id
+
+      // Phát tiếng chuông nhẹ khi có khách ở cuộc hội thoại khác vừa gửi tin mới
+      if (
+        !isCurrentActive &&
+        row.admin_unread_count > (existing?.admin_unread_count ?? 0)
+      ) {
+        playChimeSound()
+      }
+
+      // Nếu hội thoại chuyển sang trạng thái khác với tab đang lọc (vd: closed) thì ẩn khỏi tab hiện tại
+      if (row.status !== filterStatusRef.current) {
+        setConversations((prev) => prev.filter((c) => c.id !== row.id))
+        return
+      }
+
+      if (existing) {
+        setConversations((prev) =>
+          sortConversationsByLatest(
+            prev.map((c) =>
+              c.id === row.id
+                ? {
+                    ...c,
+                    ...row,
+                    user_profile: c.user_profile,
+                    admin_unread_count: isCurrentActive ? 0 : row.admin_unread_count,
+                  }
+                : c
+            )
+          )
+        )
+      } else {
+        // Hội thoại mới tinh từ khách hàng mới: nạp kèm user_profile
+        void getAdminConversationById(row.id).then((hydrated) => {
+          if (!hydrated || hydrated.status !== filterStatusRef.current) return
+          setConversations((prev) => {
+            if (prev.some((c) => c.id === hydrated.id)) return prev
+            return sortConversationsByLatest([hydrated, ...prev])
+          })
+          setActiveConvId((prev) => prev ?? hydrated.id)
+        })
+      }
     },
   })
 
@@ -166,55 +373,108 @@ export function AdminChatStudio() {
     setImagePreviews((prev) => prev.filter((_, i) => i !== index))
   }
 
-  // 6. Admin gửi tin nhắn
+  // 6. Admin gửi tin nhắn: Optimistic UI 0ms + Upload ảnh song song
   const handleSend = async () => {
     if ((!inputText.trim() && selectedImages.length === 0) || !activeConvId || isSending) {
       return
     }
 
+    const targetConvId = activeConvId
     setIsSending(true)
+    setSendError(null)
+
     const textToSend = inputText.trim()
     const imagesToUpload = [...selectedImages]
+    const localPreviewUrls = [...imagePreviews]
     const currentReply = replyingTo
+    const nowIso = new Date().toISOString()
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+
+    const optimisticMsg: ChatMessage = {
+      id: tempId,
+      conversation_id: targetConvId,
+      sender_id: adminUserId,
+      sender_role: 'admin',
+      content: textToSend || null,
+      image_urls: localPreviewUrls,
+      reply_to_id: currentReply?.id || null,
+      reply_to: currentReply,
+      context_type: null,
+      context_id: null,
+      context_data: null,
+      is_read: false,
+      created_at: nowIso,
+      optimistic: true,
+    }
+
+    updateActiveAndCache(targetConvId, (prev) => ({
+      ...prev,
+      messages: [...prev.messages, optimisticMsg],
+    }))
+
+    setConversations((prev) =>
+      sortConversationsByLatest(
+        prev.map((c) =>
+          c.id === targetConvId
+            ? {
+                ...c,
+                last_message_at: nowIso,
+                last_message_preview: buildMessagePreviewText(textToSend, localPreviewUrls),
+              }
+            : c
+        )
+      )
+    )
 
     setInputText('')
     setSelectedImages([])
     setImagePreviews([])
     setReplyingTo(null)
+    requestAnimationFrame(() => scrollToBottom(true))
 
     try {
-      const uploadedUrls: string[] = []
-
-      for (const file of imagesToUpload) {
-        const compressedBlob = await compressImageToWebP(file)
-        const formData = new FormData()
-        formData.append('file', compressedBlob, `${file.name.split('.')[0]}.webp`)
-
-        const res = await uploadChatImage(formData)
-        if (res.success && res.url) {
-          uploadedUrls.push(res.url)
-        }
-      }
+      const uploadedUrls =
+        imagesToUpload.length > 0
+          ? await Promise.all(
+              imagesToUpload.map(async (file) => {
+                const compressedBlob = await compressImageToWebP(file)
+                const formData = new FormData()
+                formData.append('file', compressedBlob, `${file.name.split('.')[0]}.webp`)
+                const res = await uploadChatImage(formData)
+                if (!res.success || !res.url) {
+                  throw new Error(res.error || 'Tải ảnh thất bại')
+                }
+                return res.url
+              })
+            )
+          : []
 
       const result = await sendChatMessage({
-        conversation_id: activeConvId,
+        conversation_id: targetConvId,
         content: textToSend,
         image_urls: uploadedUrls,
         reply_to_id: currentReply?.id || null,
       })
 
       if (result.success && result.message) {
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === result.message!.id)) return prev
-          return [...prev, result.message!]
-        })
-        scrollToBottom(true)
-      } else if (result.error) {
-        alert(result.error)
+        updateActiveAndCache(targetConvId, (prev) => ({
+          ...prev,
+          messages: replaceOptimisticMessage(prev.messages, tempId, result.message!),
+        }))
+      } else {
+        throw new Error(result.error || 'Lỗi gửi tin nhắn')
       }
-    } catch (err) {
-      console.warn('Lỗi admin gửi tin:', err)
+    } catch (err: unknown) {
+      updateActiveAndCache(targetConvId, (prev) => ({
+        ...prev,
+        messages: prev.messages.filter((m) => m.id !== tempId),
+      }))
+      if (textToSend && activeConvIdRef.current === targetConvId) {
+        setInputText((cur) => cur || textToSend)
+      }
+      setSendError(err instanceof Error ? err.message : 'Lỗi gửi tin nhắn, vui lòng thử lại.')
     } finally {
+      localPreviewUrls.forEach((url) => URL.revokeObjectURL(url))
       setIsSending(false)
     }
   }
@@ -222,30 +482,51 @@ export function AdminChatStudio() {
   // 7. Admin Lưu trữ (Archive) cuộc hội thoại
   const handleArchive = async () => {
     if (!activeConvId) return
-    const confirm = window.confirm(
+    const targetId = activeConvId
+    const confirmed = window.confirm(
       'Bạn có chắc chắn muốn lưu trữ (đóng) cuộc trò chuyện này không? Phiên hỗ trợ sẽ chuyển sang trạng thái Closed.'
     )
-    if (!confirm) return
+    if (!confirmed) return
 
-    const res = await archiveConversation(activeConvId)
+    const res = await archiveConversation(targetId)
     if (res.success) {
-      setConversations((prev) => prev.filter((c) => c.id !== activeConvId))
-      setActiveConvId(null)
-      loadChatList()
+      messagesCacheRef.current.delete(targetId)
+      setConversations((prev) => {
+        const remaining = prev.filter((c) => c.id !== targetId)
+        setActiveConvId(remaining[0]?.id ?? null)
+        return remaining
+      })
     } else {
-      alert(res.error || 'Lỗi lưu trữ cuộc trò chuyện')
+      setSendError(res.error || 'Lỗi lưu trữ cuộc trò chuyện')
     }
   }
 
-  // Lọc theo tìm kiếm
-  const filteredConversations = conversations.filter((c) => {
-    const name = c.user_profile?.full_name?.toLowerCase() || ''
-    const phone = c.user_profile?.phone || ''
-    const q = searchQuery.toLowerCase().trim()
-    return name.includes(q) || phone.includes(q)
-  })
+  // Ổn định callback cho React.memo(ChatMessageItem)
+  const handleReplyMessage = useCallback((quote: QuotedMessagePreview) => {
+    setReplyingTo(quote)
+  }, [])
 
-  const activeConv = conversations.find((c) => c.id === activeConvId)
+  const handleOpenLightbox = useCallback((imgs: string[], idx: number) => {
+    setLightboxImages(imgs)
+    setLightboxIndex(idx)
+    setIsLightboxOpen(true)
+  }, [])
+
+  // Lọc theo tìm kiếm
+  const filteredConversations = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim()
+    if (!q) return conversations
+    return conversations.filter((c) => {
+      const name = c.user_profile?.full_name?.toLowerCase() || ''
+      const phone = c.user_profile?.phone || ''
+      return name.includes(q) || phone.includes(q)
+    })
+  }, [conversations, searchQuery])
+
+  const activeConv = useMemo(
+    () => conversations.find((c) => c.id === activeConvId),
+    [conversations, activeConvId]
+  )
 
   return (
     <div className="bg-white dark:bg-zinc-900 border-2 border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-lg flex flex-col md:flex-row h-[700px]">
@@ -388,7 +669,7 @@ export function AdminChatStudio() {
               <div className="flex items-center gap-2">
                 {activeConv.status === 'active' && (
                   <button
-                    onClick={handleArchive}
+                    onClick={() => void handleArchive()}
                     className="px-3 py-1.5 rounded-control border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white hover:border-rose-600 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                     title="Lưu trữ cuộc trò chuyện và đóng phiên tư vấn"
                   >
@@ -405,7 +686,10 @@ export function AdminChatStudio() {
             </div>
 
             {/* Vùng Tin Nhắn */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-[var(--dp-color-ground)]">
+            <div
+              ref={messagesContainerRef}
+              className="flex-1 overflow-y-auto p-4 space-y-2 bg-[var(--dp-color-ground)]"
+            >
               {loadingMessages ? (
                 <div className="h-full flex items-center justify-center text-xs text-zinc-400">
                   Đang tải tin nhắn...
@@ -415,26 +699,49 @@ export function AdminChatStudio() {
                   Chưa có tin nhắn nào trong cuộc trò chuyện này
                 </div>
               ) : (
-                messages.map((msg) => (
-                  <ChatMessageItem
-                    key={msg.id}
-                    message={msg}
-                    isOwn={msg.sender_role === 'admin'}
-                    onReply={(quote) => setReplyingTo(quote)}
-                    onOpenImages={(imgs, idx) => {
-                      setLightboxImages(imgs)
-                      setLightboxIndex(idx)
-                      setIsLightboxOpen(true)
-                    }}
-                  />
-                ))
+                <>
+                  {hasMoreMessages && (
+                    <div className="text-center pb-1">
+                      <button
+                        type="button"
+                        onClick={handleLoadOlderMessages}
+                        disabled={isLoadingOlder}
+                        className="px-3 py-1 text-[11px] font-bold clay-pill-secondary rounded-control disabled:opacity-50"
+                      >
+                        {isLoadingOlder ? 'Đang tải...' : '⬆ Tải tin nhắn cũ hơn'}
+                      </button>
+                    </div>
+                  )}
+                  {messages.map((msg) => (
+                    <ChatMessageItem
+                      key={msg.id}
+                      message={msg}
+                      isOwn={msg.sender_role === 'admin'}
+                      onReply={handleReplyMessage}
+                      onOpenImages={handleOpenLightbox}
+                    />
+                  ))}
+                </>
               )}
               <div ref={messagesEndRef} />
             </div>
 
+            {/* Thông báo lỗi nếu có */}
+            {sendError && (
+              <div className="px-4 py-2 clay-cushion-pink border-t border-[var(--dp-color-border)] flex items-center justify-between text-xs font-bold">
+                <span className="truncate pr-2">⚠ {sendError}</span>
+                <button
+                  type="button"
+                  onClick={() => setSendError(null)}
+                  className="font-black text-ink-secondary hover:text-ink"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
             {/* Khung Nhập Liệu Admin */}
             <div className="p-3 border-t border-[var(--dp-color-border)] bg-[var(--dp-color-surface)]">
-              {/* Quote Reply Banner */}
               {replyingTo && (
                 <div className="mb-2 px-3 py-1.5 rounded-lg bg-pink-50 dark:bg-zinc-800 border-l-4 border-pink-500 flex items-center justify-between text-xs animate-in fade-in">
                   <div className="truncate pr-2">
@@ -454,7 +761,6 @@ export function AdminChatStudio() {
                 </div>
               )}
 
-              {/* Ảnh xem trước */}
               {imagePreviews.length > 0 && (
                 <div className="flex gap-2 mb-2 p-1 overflow-x-auto">
                   {imagePreviews.map((preview, idx) => (
@@ -503,7 +809,7 @@ export function AdminChatStudio() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault()
-                      handleSend()
+                      void handleSend()
                     }
                   }}
                   rows={1}
@@ -512,7 +818,7 @@ export function AdminChatStudio() {
                 />
 
                 <button
-                  onClick={handleSend}
+                  onClick={() => void handleSend()}
                   disabled={isSending || (!inputText.trim() && selectedImages.length === 0)}
                   className="p-2.5 rounded-control clay-pill-primary transition-all disabled:opacity-40"
                   aria-label="Gửi tin nhắn"
